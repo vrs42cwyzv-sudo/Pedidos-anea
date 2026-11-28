@@ -120,7 +120,7 @@ function beep(){if(!ctx)return;[0,.3,.6].forEach(d=>{const t=ctx.currentTime+d,o
 const NX={nuevo:["preparando","Preparando"],preparando:["listo","Listo"],listo:["entregado","Entregado"]};
 function delBtn(o){
   const x=document.createElement("button");x.className="del";x.textContent="🗑 Borrar pedido";
-  x.onclick=e=>{e.stopPropagation();if(confirm(`¿Borrar el pedido de ${o.name} por $${o.total}? Esto no se puede deshacer.`))deleteDoc(doc(db,"orders",o.id)).catch(()=>alert("No se pudo borrar el pedido."))};
+  x.onclick=e=>{e.stopPropagation();if(confirm(`¿Borrar el pedido de ${o.name} por $${ours(o)}? Esto no se puede deshacer.`))deleteDoc(doc(db,"orders",o.id)).catch(()=>alert("No se pudo borrar el pedido."))};
   return x;
 }
 function parseOpt(i){const parts=String(i.opt||"").split(/, (?=toppings:|cloud foam|shot de|con pan|leche )/).filter(Boolean);let tam="",tops="",ex=[],le="";parts.forEach((p,k)=>{if(/^toppings:/.test(p))tops=p.replace(/^toppings:\s*/,"");else if(/^(cloud foam|shot|con pan)/.test(p))ex.push(p);else if(/^leche /.test(p))le=p.replace(/^leche /,"");else if(k===0)tam=p;else ex.push(p)});return{tam,tops,ex,le}}
@@ -134,7 +134,7 @@ function verDetalle(o){let dg=document.getElementById("ddet");if(!dg){dg=documen
     const R=(k,v)=>v?`<div style="display:flex;gap:8px;padding:7px 14px;font-size:15px"><span style="color:#b0687c;min-width:118px">• ${k}</span><b style="flex:1">${esc(v)}</b></div>`:"";
     const nm=sb?sb.base+(/ caliente/.test(i.name)?" caliente":""):i.name;
     b.innerHTML=`<div style="padding:10px 14px;font-weight:800;font-size:1.05rem;border-bottom:1.5px solid #ecd2d8;background:#fdf1f3">${i.q>1?i.q+" × ":""}${esc(nm)}</div><div style="padding:6px 0">`+R("Sabor",sb&&sb.sabor)+R(/lata|vaso|oz/i.test(p.tam)?"Lata o vaso":"Tamaño",p.tam)+R("Extras",[...p.ex,p.tops&&"toppings: "+p.tops].filter(Boolean).join(" · "))+R("Tipo de leche",p.le.replace(/^de\s+/,"").replace(/^./,c=>c.toUpperCase()))+(i.regalo?'<div style="padding:7px 14px;font-weight:700;color:#2f7d3b">🎁 GRATIS (bebida 10)</div>':"")+(!sb&&!p.tam&&!p.ex.length&&!p.tops&&!p.le?'<div style="padding:7px 14px;color:#8a7478">Sin opciones especiales</div>':"")+"</div>";w.append(b)});
-  const t=document.createElement("div");t.style.cssText="display:flex;justify-content:space-between;font-weight:800;padding:6px 4px 0";t.innerHTML=`<span>Total</span><span>${money(o.total||0)}</span>`;w.append(t);
+  const t=document.createElement("div");t.style.cssText="display:flex;justify-content:space-between;font-weight:800;padding:6px 4px 0";t.innerHTML=`<span>Total</span><span>${money(ours(o))}</span>`;w.append(t);
   dg.append(w);dg.showModal()}
 function card(o){
   const c=document.createElement("article");c.className="card "+o.status;
@@ -142,7 +142,7 @@ function card(o){
   const n=document.createElement("b");n.textContent=o.name;
   const s=document.createElement("span");s.textContent=`${hm(o)} · ${o.dest}`;
   h.append(n,s);c.append(h);
-  o.items.forEach(i=>{const d=document.createElement("div");d.className="it";d.textContent=i.name==="Costo de envío"?`Costo de envío · $${i.p}`:`${i.q} × ${i.name}`+(i.opt?` (${i.opt})`:"")+(i.canje&&!i.regalo?" · 🎁 pidió canjear":"")+(i.regalo?" · 🎁 GRATIS (bebida 10 de su tarjeta)":"");if(i.regalo)d.className="it gift";c.append(d)});
+  o.items.forEach(i=>{if(i.name==="Costo de envío")return;const d=document.createElement("div");d.className="it";d.textContent=`${i.q} × ${i.name}`+(i.opt?` (${i.opt})`:"")+(i.canje&&!i.regalo?" · 🎁 pidió canjear":"")+(i.regalo?" · 🎁 GRATIS (bebida 10 de su tarjeta)":"");if(i.regalo)d.className="it gift";c.append(d)});
   if(o.sellos&&o.status==="entregado"){const d=document.createElement("div"),k=o.sellos;d.className="it sl";d.textContent=k.save?`🎁 Bebida gratis GUARDADA para la próxima vez · tarjeta nueva en ${k.to} de 10`:k.used?`🎁 Bebida gratis guardada aplicada`+(k.add>0?` · +${k.add} ${k.add==1?"sello":"sellos"} (queda en ${k.to} de 10)`:""):k.gift?`🎁 Bebida gratis aplicada · tarjeta reiniciada`+(k.add>0?` · +${k.add} ${k.add==1?"sello":"sellos"} (queda en ${k.to} de 10)`:""):`⭐ +${k.add} ${k.add==1?"sello":"sellos"} (de ${k.from} a ${k.to} de 10) · total ${money(o.total)}`;c.append(d)}
   if(o.origen==="tienda"){const vb=document.createElement("button");vb.type="button";vb.className="csv";vb.textContent="🔍 Ver detalle de la bebida";vb.onclick=()=>verDetalle(o);c.append(vb)}
   if(o.phone){const a=document.createElement("a");a.className="nt";a.href="tel:"+o.phone.replace(/[^\d+]/g,"");a.textContent="📞 "+o.phone;c.append(a)}
@@ -155,10 +155,10 @@ function card(o){
     w.href=`https://wa.me/${num}?text=${encodeURIComponent(t)}`;c.append(w);
   }
   if(o.tarjeta&&o.status!=="entregado"){const cd=needCard(o.tarjeta);if(cd){const n0=cd.n||0,d=drinksOf(o.items),pl=plan(n0,cd.pend||0,d,o.items,o.id),g=giftBox(o.items,cd,d,o.id,()=>render());
-    if(g){if(pl.gi>=0){const p2=document.createElement("div");p2.style.cssText="margin-top:6px";p2.textContent=`COBRAR $${Math.max(0,(o.total||0)-o.items[pl.gi].p)}`;g.append(p2)}c.append(g)}
+    if(g){if(pl.gi>=0){const p2=document.createElement("div");p2.style.cssText="margin-top:6px";p2.textContent=`COBRAR $${Math.max(0,ours(o)-o.items[pl.gi].p)}`;g.append(p2)}c.append(g)}
     else if(d>0){const bx=document.createElement("div");bx.className="lyk";bx.textContent=`⭐ Tarjeta de ${cd.name}: al entregar suma ${d} ${d===1?"sello":"sellos"} (queda en ${pl.nn} de 10)`;c.append(bx)}}}
   const f=document.createElement("div");f.className="ft";
-  const t=document.createElement("b");t.textContent="$"+o.total;f.append(t);
+  const t=document.createElement("b");t.textContent="$"+ours(o);f.append(t);
   const nx=NX[o.status];
   if(nx){const b=document.createElement("button");b.textContent=nx[1];b.onclick=()=>{if(nx[0]==="entregado"&&o.tarjeta){b.disabled=true;deliverWithCard(o)}else updateDoc(doc(db,"orders",o.id),nx[0]==="entregado"?{status:"entregado",deliveredAt:serverTimestamp()}:{status:nx[0]})};f.append(b)}
   c.append(f);if(owner)c.append(delBtn(o));return c;
@@ -167,6 +167,8 @@ function card(o){
 let per="7";
 const inPer=o=>{const d=dayOf(o);return per==="all"||(per==="1"?d===today():d>=mx(Date.now()-(+per-1)*864e5))};
 const money=n=>"$"+Math.round(n).toLocaleString("es-MX");
+// El costo de envío NO es de Anea: no se suma en cortes, resúmenes ni historial.
+const envOf=o=>(o.items||[]).filter(i=>i.name==="Costo de envío").reduce((s,i)=>s+(i.q||1)*(i.p||0),0),ours=o=>Math.max(0,(o.total||0)-envOf(o));
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function box(t){const s=document.createElement("section");s.className="panel";const h=document.createElement("h3");h.textContent=t;s.append(h);return s}
 function row(a,b){const d=document.createElement("div");d.className="rw";const x=document.createElement("span"),y=document.createElement("b");x.textContent=a;y.textContent=b;d.append(x,y);return d}
@@ -174,8 +176,8 @@ function renderStats(L,list){
   const bar=document.createElement("div");bar.className="chips";
   [["1","Hoy"],["7","7 días"],["30","30 días"],["all","Todo"]].forEach(([k,t])=>{const b=document.createElement("button");b.textContent=t;b.className=per===k?"on":"";b.onclick=()=>{per=k;render()};bar.append(b)});
   L.append(bar);
-  const tot=list.reduce((s,o)=>s+(o.total||0),0),n=list.length,s1=box("Resumen");
-  const cc=sumCups(list),tn=list.filter(o=>o.origen==="tienda"),wn=list.filter(o=>o.origen!=="tienda"),sm=a=>a.reduce((s,o)=>s+(o.total||0),0);
+  const tot=list.reduce((s,o)=>s+ours(o),0),n=list.length,s1=box("Resumen");
+  const cc=sumCups(list),tn=list.filter(o=>o.origen==="tienda"),wn=list.filter(o=>o.origen!=="tienda"),sm=a=>a.reduce((s,o)=>s+ours(o),0);
   s1.append(row("Ventas",money(tot)),row("Pedidos",n),row("Ticket promedio",n?money(tot/n):"$0"),row("Vasos vendidos",cc[0]),row("Latas vendidas",cc[1]),row(`En línea (${wn.length} pedidos)`,money(sm(wn))),row(`Tienda (${tn.length} ventas)`,money(sm(tn))));L.append(s1);
   const pr={},lg={};
   list.forEach(o=>{(o.items||[]).filter(i=>i.name!=="Costo de envío").forEach(i=>{const p=pr[i.name]=pr[i.name]||{q:0,m:0};p.q+=i.q;p.m+=i.q*i.p});const d=o.dest||"",l=d.startsWith("CBTis")?"CBTis":d.startsWith("Prepa")?"Prepa":"Otros",z=lg[l]=lg[l]||{n:0,m:0};z.n++;z.m+=o.total||0});
@@ -188,7 +190,7 @@ function renderStats(L,list){
   csv.onclick=()=>{
     const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
     const rows=[["Fecha","Hora","Nombre","Teléfono","Entrega","Productos","Total","Estado","Origen","Vasos","Latas"]];
-    list.slice().sort((a,b)=>ms(a)-ms(b)).forEach(o=>rows.push([dayOf(o),new Date(ms(o)).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),o.name,o.phone||"",o.dest,(o.items||[]).map(i=>`${i.q} x ${i.name}${i.opt?" ("+i.opt+")":""}`).join("; "),o.total,o.status,o.origen==="tienda"?"Tienda":"En línea",cups(o)[0],cups(o)[1]]));
+    list.slice().sort((a,b)=>ms(a)-ms(b)).forEach(o=>rows.push([dayOf(o),new Date(ms(o)).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),o.name,o.phone||"",o.dest,(o.items||[]).filter(i=>i.name!=="Costo de envío").map(i=>`${i.q} x ${i.name}${i.opt?" ("+i.opt+")":""}`).join("; "),ours(o),o.status,o.origen==="tienda"?"Tienda":"En línea",cups(o)[0],cups(o)[1]]));
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="pedidos-anea.csv";a.click();
   };
   L.append(csv);
@@ -222,7 +224,7 @@ function ordersTable(list){
   const t=document.createElement("table");t.className="tb in";t.append(head(["Hora","Cliente","Entrega","Total","Estado"]));
   list.slice().sort((a,b)=>ms(b)-ms(a)).forEach(o=>{
     const r=document.createElement("tr"),s=document.createElement("tr"),c=document.createElement("td");
-    r.className="d";r.append(td("▸ "+hm(o)),td(o.name),td(o.dest),td(money(o.total),"n"),td(ST[o.status]||o.status));
+    r.className="d";r.append(td("▸ "+hm(o)),td(o.name),td(o.dest),td(money(ours(o)),"n"),td(ST[o.status]||o.status));
     s.className="sub";s.hidden=true;c.colSpan=5;
     (o.items||[]).forEach(i=>{const d=document.createElement("div");d.textContent=`${i.q} × ${i.name}`+(i.opt?` (${i.opt})`:"")+` · ${money(i.q*i.p)}`;c.append(d)});
     if(o.phone){const a=document.createElement("a");a.href="tel:"+o.phone.replace(/[^\d+]/g,"");a.textContent="📞 "+o.phone;c.append(a)}
@@ -241,14 +243,14 @@ function renderTable(L,list){
   const g={};list.forEach(o=>{(g[dayOf(o)]=g[dayOf(o)]||[]).push(o)});
   const t=document.createElement("table");t.className="tb";t.append(head(["Día","Pedidos","Ventas","Vasos","Latas"]));
   Object.keys(g).sort().reverse().forEach(d=>{
-    const a=g[d],sum=a.reduce((s,o)=>s+(o.total||0),0),r=document.createElement("tr"),s=document.createElement("tr"),c=document.createElement("td");
+    const a=g[d],sum=a.reduce((s,o)=>s+ours(o),0),r=document.createElement("tr"),s=document.createElement("tr"),c=document.createElement("td");
     const lb=new Date(d+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
     const cd=sumCups(a);r.className="d";r.append(td("▸ "+lb),td(a.length,"n"),td(money(sum),"n"),td(cd[0],"n"),td(cd[1],"n"));
     s.className="sub";s.hidden=true;c.colSpan=5;c.append(ordersTable(a));s.append(c);
     r.onclick=()=>{s.hidden=!s.hidden;r.children[0].textContent=(s.hidden?"▸ ":"▾ ")+lb};
     t.append(r,s);
   });
-  const tot=list.reduce((s,o)=>s+(o.total||0),0),f=document.createElement("tr");f.className="tot";
+  const tot=list.reduce((s,o)=>s+ours(o),0),f=document.createElement("tr");f.className="tot";
   const ct=sumCups(list);f.append(td("Total"),td(list.length,"n"),td(money(tot),"n"),td(ct[0],"n"),td(ct[1],"n"));t.append(f);w.append(t);
 }
 const sabOff=(v,o)=>[...o].some(k=>k.startsWith("s|")&&String(v).toLowerCase().includes(k.slice(2).toLowerCase()));
@@ -459,8 +461,8 @@ function openSale(){delete giftPick.tienda;
 function renderCorte(L,list,cash){
   const tn=list.filter(o=>o.origen==="tienda"),wn=list.filter(o=>o.origen!=="tienda");
   const gift=o=>(o.items||[]).reduce((s,i)=>s+(i.regalo||0)*(i.q||1),0),gfN=list.reduce((s,o)=>s+(o.items||[]).reduce((a,i)=>a+(i.regalo?i.q||1:0),0),0),gf=list.reduce((s,o)=>s+gift(o),0);
-  const env=o=>(o.items||[]).filter(i=>i.name==="Costo de envío").reduce((s,i)=>s+i.q*i.p,0);
-  const sm=(a,f)=>a.reduce((s,o)=>s+f(o),0),tot=o=>o.total||0,prod=o=>tot(o)-env(o);
+  const env=envOf;
+  const sm=(a,f)=>a.reduce((s,o)=>s+f(o),0),tot=ours,prod=ours;
   const tT=sm(tn,tot),wP=sm(wn,prod),eN=wn.filter(o=>env(o)>0),eT=sm(wn,env),all=sm(list,tot);
   const dn=sm(cash||list.filter(o=>o.status==="entregado"),tot),pend=sm(list.filter(o=>o.status!=="entregado"),tot),cc=sumCups(list);
   const hel=list.reduce((s,o)=>s+(o.items||[]).filter(i=>/^Helado suave/.test(i.name)).reduce((a,i)=>a+i.q,0),0);
@@ -494,10 +496,10 @@ function renderCorte(L,list,cash){
   else{const x=document.createElement("tr");x.className="tot";x.append(td("Total productos"),td(tq,"n"),td(money(tm),"n"));t2.append(x);const w2=document.createElement("div");w2.className="tw";w2.append(t2);q.append(w2)}
   L.append(q);
   // 4) Desglose
-  const dt=document.createElement("details");dt.className="panel";const su=document.createElement("summary");su.textContent="Ver desglose (tienda, en línea y envíos)";su.style.cssText="cursor:pointer;font-weight:700;color:var(--rose)";dt.append(su);
+  const dt=document.createElement("details");dt.className="panel";const su=document.createElement("summary");su.textContent="Ver desglose (tienda y en línea)";su.style.cssText="cursor:pointer;font-weight:700;color:var(--rose)";dt.append(su);
   const t=document.createElement("table");t.className="tb";t.style.marginTop="10px";t.append(head(["Concepto","Cant.","Importe"]));
   const r=(a,b,c,cls)=>{const x=document.createElement("tr");if(cls)x.className=cls;x.append(td(a),td(b,"n"),td(c,"n"));t.append(x)};
-  r("Ventas de tienda",tn.length,money(tT));r("Pedidos en línea (productos)",wn.length,money(wP));r("Envíos cobrados",eN.length,money(eT));r("TOTAL DEL DÍA",list.length,money(all),"tot");
+  r("Ventas de tienda",tn.length,money(tT));r("Pedidos en línea",wn.length,money(wP));r("TOTAL DEL DÍA",list.length,money(all),"tot");
   if(gf>0){const x=document.createElement("tr");x.style.cssText="color:#2f7d3b;font-weight:700";x.append(td("🎁 Regalado (no suma al total)"),td(gfN,"n"),td(money(gf),"n"));t.append(x)}
   r("Vasos vendidos",cc[0],"");r("Latas vendidas",cc[1],"");r("Helados suaves",hel,"");
   const w=document.createElement("div");w.className="tw";w.append(t);dt.append(w);L.append(dt);
@@ -521,8 +523,8 @@ function renderMenu(L){
   mk("Toppings del helado",TP.map(x=>["t|"+x,x]));
 }
 function renderTienda(L,list,all){
-  const [v,l]=sumCups(list),tot=list.reduce((s,o)=>s+(o.total||0),0),p=box("Ventas de mostrador · hoy"),b=document.createElement("button");
-  p.append(row("Ventas de mostrador",money(tot)),row("Ventas registradas",list.length),row("Vasos",v),row("Latas",l),row("Total del día (mostrador + en línea)",money((all||list).reduce((s,o)=>s+(o.total||0),0))));L.append(p);
+  const [v,l]=sumCups(list),tot=list.reduce((s,o)=>s+ours(o),0),p=box("Ventas de mostrador · hoy"),b=document.createElement("button");
+  p.append(row("Ventas de mostrador",money(tot)),row("Ventas registradas",list.length),row("Vasos",v),row("Latas",l),row("Total del día (mostrador + en línea)",money((all||list).reduce((s,o)=>s+ours(o),0))));L.append(p);
   b.className="csv";b.textContent="+ Nueva venta de tienda";b.onclick=openSale;L.append(b);
   list.slice().sort((a,b)=>ms(b)-ms(a)).forEach(o=>L.append(card(o)));
   if(!list.length){const e=document.createElement("p");e.className="empty";e.textContent="Aún no hay ventas de tienda hoy";L.append(e)}
