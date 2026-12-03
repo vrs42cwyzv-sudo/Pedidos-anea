@@ -78,6 +78,10 @@ a.wa{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:999px;
 .lyg{margin:8px 0;padding:8px 10px;border-radius:10px;background:#e8f6e9;border:2px solid #5fa86a;color:#2f7d3b;font-weight:700;font-size:.92rem}.lyk{margin:8px 0;padding:6px 10px;border-radius:10px;background:#f6e6e9;color:#7d4a57;font-weight:700;font-size:.88rem}
 .gf{margin-top:8px;padding:8px 10px;border-radius:10px;background:#e8f6e9;border:1px solid #9fd5a4;color:#2f7d3b;font-weight:700;font-size:.95rem}
 .cobrando .pk{display:none!important}
+#tbody .go.tr{background:#fffaf2;border:1.5px solid var(--pink-d);color:#7d4a57;margin-top:8px}
+.trn{margin-top:10px;border-radius:12px;padding:12px;background:#fffaf2;border:1.5px dashed var(--pink-d);color:#5e4249;font-size:.95rem;line-height:1.4}.trn b{color:var(--ink)}
+.trsw{display:block;margin:8px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline;font-weight:600;padding:6px}
+.trb{display:inline-block;margin:2px 0 6px;padding:4px 10px;border-radius:99px;background:#fffaf2;border:1.5px solid var(--pink-d);color:#7d4a57;font-weight:700;font-size:.85rem}
 .cbt{display:flex;align-items:center;gap:8px;margin:10px 0}.cbt .bk{display:flex;align-items:center;gap:6px;border:0;background:#f3dde2;color:#7a4a58;border-radius:99px;padding:9px 14px;font:700 .9rem system-ui;cursor:pointer}.cbt .xx{margin-left:auto;width:38px;height:38px;border:0;border-radius:50%;background:#f3dde2;color:#8a5565;font-size:1rem;cursor:pointer}
 .cbx{background:#fff;border:1.5px solid var(--pink);border-radius:16px;padding:12px;margin:12px 0}.cbh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin-bottom:10px}.cbh span{font-weight:400;color:var(--muted);font-size:.9rem}.cbh span b{color:var(--ink);font-size:1.2rem}
 .cbg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cbg button{border:1.5px solid var(--pink-d);background:#fff;color:#8a4a5c;border-radius:12px;padding:14px 0;font:800 1rem system-ui;cursor:pointer}.cbg button.ex{background:#f3dde2}.cbg button.on{background:linear-gradient(135deg,#c47a8e,#a85d72);color:#fff;border-color:transparent}
@@ -148,6 +152,7 @@ function card(o){
   const n=document.createElement("b");n.textContent=o.name;
   const s=document.createElement("span");s.textContent=`${hm(o)} · ${o.dest}`;
   h.append(n,s);c.append(h);
+  if(o.pago==="transferencia"){const tb=document.createElement("div");tb.className="trb";tb.textContent="📲 Pagado por transferencia";c.append(tb)}
   o.items.forEach(i=>{if(i.name==="Costo de envío")return;const d=document.createElement("div");d.className="it";d.textContent=`${i.q} × ${i.name}`+(i.opt?` (${i.opt})`:"")+(i.canje&&!i.regalo?" · 🎁 pidió canjear":"")+(i.regalo?" · 🎁 GRATIS (bebida 10 de su tarjeta)":"");if(i.regalo)d.className="it gift";c.append(d)});
   if(o.sellos&&o.status==="entregado"){const d=document.createElement("div"),k=o.sellos;d.className="it sl";d.textContent=k.save?`🎁 Bebida gratis GUARDADA para la próxima vez · tarjeta nueva en ${k.to} de 10`:k.used?`🎁 Bebida gratis guardada aplicada`+(k.add>0?` · +${k.add} ${k.add==1?"sello":"sellos"} (queda en ${k.to} de 10)`:""):k.gift?`🎁 Bebida gratis aplicada · tarjeta reiniciada`+(k.add>0?` · +${k.add} ${k.add==1?"sello":"sellos"} (queda en ${k.to} de 10)`:""):`⭐ +${k.add} ${k.add==1?"sello":"sellos"} (de ${k.from} a ${k.to} de 10) · total ${money(o.total)}`;c.append(d)}
   if(o.origen==="tienda"){const vb=document.createElement("button");vb.type="button";vb.className="csv";vb.textContent="🔍 Ver detalle de la bebida";vb.onclick=()=>verDetalle(o);c.append(vb)}
@@ -184,7 +189,7 @@ function renderStats(L,list){
   L.append(bar);
   const tot=list.reduce((s,o)=>s+ours(o),0),n=list.length,s1=box("Resumen");
   const cc=sumCups(list),tn=list.filter(o=>o.origen==="tienda"),wn=list.filter(o=>o.origen!=="tienda"),sm=a=>a.reduce((s,o)=>s+ours(o),0);
-  s1.append(row("Ventas",money(tot)),row("Pedidos",n),row("Ticket promedio",n?money(tot/n):"$0"),row("Vasos vendidos",cc[0]),row("Latas vendidas",cc[1]),row(`En línea (${wn.length} pedidos)`,money(sm(wn))),row(`Tienda (${tn.length} ventas)`,money(sm(tn))));L.append(s1);
+  s1.append(row("Ventas",money(tot)),row("Pedidos",n),row("Ticket promedio",n?money(tot/n):"$0"),row("Vasos vendidos",cc[0]),row("Latas vendidas",cc[1]),row(`En línea (${wn.length} pedidos)`,money(sm(wn))),row(`Tienda (${tn.length} ventas)`,money(sm(tn))),row(`📲 Por transferencia (${list.filter(o=>o.pago==="transferencia").length})`,money(sm(list.filter(o=>o.pago==="transferencia")))));L.append(s1);
   const pr={},lg={};
   list.forEach(o=>{(o.items||[]).filter(i=>i.name!=="Costo de envío").forEach(i=>{const p=pr[i.name]=pr[i.name]||{q:0,m:0};p.q+=i.q;p.m+=i.q*i.p});const d=o.dest||"",l=d.startsWith("CBTis")?"CBTis":d.startsWith("Prepa")?"Prepa":"Otros",z=lg[l]=lg[l]||{n:0,m:0};z.n++;z.m+=o.total||0});
   const s2=box("Lo más vendido");
@@ -195,8 +200,8 @@ function renderStats(L,list){
   const csv=document.createElement("button");csv.className="csv";csv.textContent="Descargar Excel (CSV)";
   csv.onclick=()=>{
     const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
-    const rows=[["Fecha","Hora","Nombre","Teléfono","Entrega","Productos","Total","Estado","Origen","Vasos","Latas"]];
-    list.slice().sort((a,b)=>ms(a)-ms(b)).forEach(o=>rows.push([dayOf(o),new Date(ms(o)).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),o.name,o.phone||"",o.dest,(o.items||[]).filter(i=>i.name!=="Costo de envío").map(i=>`${i.q} x ${i.name}${i.opt?" ("+i.opt+")":""}`).join("; "),ours(o),o.status,o.origen==="tienda"?"Tienda":"En línea",cups(o)[0],cups(o)[1]]));
+    const rows=[["Fecha","Hora","Nombre","Teléfono","Entrega","Productos","Total","Estado","Origen","Pago","Vasos","Latas"]];
+    list.slice().sort((a,b)=>ms(a)-ms(b)).forEach(o=>rows.push([dayOf(o),new Date(ms(o)).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),o.name,o.phone||"",o.dest,(o.items||[]).filter(i=>i.name!=="Costo de envío").map(i=>`${i.q} x ${i.name}${i.opt?" ("+i.opt+")":""}`).join("; "),ours(o),o.status,o.origen==="tienda"?"Tienda":"En línea",o.pago==="transferencia"?"Transferencia":"Efectivo",cups(o)[0],cups(o)[1]]));
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="pedidos-anea.csv";a.click();
   };
   L.append(csv);
@@ -419,7 +424,7 @@ function openSale(){delete giftPick.tienda;
   function paint(){
     list.innerHTML="";let t=0;
     tcart.forEach((l,i)=>{t+=l.p*l.q;const r=row(`${l.q} × ${l.name}${l.opt?" ("+l.opt+")":""}`,money(l.p*l.q)),x=document.createElement("button");x.textContent="✕";x.onclick=()=>{tcart.splice(i,1);paint()};r.append(x);list.append(r)});
-    reg.textContent="Registrar venta · "+money(t);if(!tcart.length&&stage)setStage(false);reg.hidden=!(tcart.length&&stage);cobBtn.hidden=!tcart.length||stage;
+    reg.textContent="Registrar venta · "+money(t);if(!tcart.length&&stage)setStage(false);reg.hidden=!(tcart.length&&stage);cobBtn.hidden=!tcart.length||stage;trBtn.hidden=cobBtn.hidden;
     lyPaint(t);
   }
   let card=null,scn=null;
@@ -447,17 +452,19 @@ function openSale(){delete giftPick.tienda;
       refill(-1);qty.value="1";return}
     if(nTp()&&picked().length!==nTp()){alert("Elige "+nTp()+" toppings.");return}const parts=[S.z&&S.z.value,picked().length&&"toppings: "+picked().join(", "),S.f&&S.f.value&&"cloud foam de "+S.f.value,S.s&&S.s.value&&"shot de espresso",S.pm&&S.pm.value&&"con pan de muerto",S.l&&S.l.value&&"leche "+S.l.value.toLowerCase()].filter(Boolean);
     tcart.push({name:x.n+(x.h?" caliente":"")+(S.v?" "+S.v.value:""),opt:parts.join(", "),p:price(),q:Math.max(1,parseInt(qty.value)||1),...(x._o?{b:x.b||0}:(x.b!=null?{b:x.b?1:0}:{})),...(x.nc!=null?{nc:x.nc?1:0}:{})});qty.value="1";paint()};
-let due=0,stage=false,paid=null,otro=false;
+let due=0,stage=false,paid=null,otro=false,pago="efectivo";
   const cobBtn=document.createElement("button"),cbt=document.createElement("div"),cbx=document.createElement("div");
-  cobBtn.className="go pk";cobBtn.type="button";cobBtn.hidden=true;cbt.className="cbt";cbt.hidden=true;cbx.className="cbx";cbx.hidden=true;
+  cobBtn.className="go pk";cobBtn.type="button";cobBtn.hidden=true;const trBtn=document.createElement("button");trBtn.className="go pk tr";trBtn.type="button";trBtn.hidden=true;cbt.className="cbt";cbt.hidden=true;cbx.className="cbx";cbx.hidden=true;
   const bk=document.createElement("button");bk.type="button";bk.className="bk";bk.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M15 5l-7 7 7 7"/></svg>Agregar algo más';
   const xx=document.createElement("button");xx.type="button";xx.className="xx";xx.textContent="✕";cbt.append(bk,xx);
-  function setStage(v){stage=v;paid=null;otro=false;$("#tbody").classList.toggle("cobrando",v);cbt.hidden=!v;cbx.hidden=!v;reg.hidden=!(v&&tcart.length);cobBtn.hidden=v||!tcart.length;cbPaint();if(v)cbt.scrollIntoView({block:"start"})}
+  function setStage(v){stage=v;paid=null;otro=false;$("#tbody").classList.toggle("cobrando",v);cbt.hidden=!v;cbx.hidden=!v;reg.hidden=!(v&&tcart.length);cobBtn.hidden=v||!tcart.length;trBtn.hidden=cobBtn.hidden;cbPaint();if(v)cbt.scrollIntoView({block:"start"})}
   bk.onclick=()=>setStage(false);xx.onclick=()=>$("#tienda").close();
-  cobBtn.onclick=()=>{setStage(true)};
+  cobBtn.onclick=()=>{pago="efectivo";setStage(true)};trBtn.onclick=()=>{pago="transferencia";setStage(true)};
   const DEN=[500,200,100,50,20,10,5,2,1];
   const breakdown=n=>{const r=[];DEN.forEach(d=>{const k=Math.floor(n/d);if(k>0){r.push([k,d]);n-=k*d}});return r};
-  function cbPaint(){cobBtn.textContent=due>0?"💵 Cobrar · "+money(due):"🎁 Continuar · no cobrar";if(!stage)return;
+  function cbPaint(){cobBtn.textContent=due>0?"💵 Cobrar · "+money(due):"🎁 Continuar · no cobrar";if(due<=0)pago="efectivo";trBtn.textContent="📲 Transferencia · "+money(due);if(due<=0)trBtn.hidden=true;
+    reg.textContent=reg.textContent.replace(/^Registrar venta( · 📲 transferencia)?/,"Registrar venta"+(stage&&pago==="transferencia"?" · 📲 transferencia":""));if(!stage)return;
+    if(pago==="transferencia"){cbx.innerHTML="";const th=document.createElement("div");th.className="cbh";th.innerHTML="<div>📲 Transferencia</div><span>Total <b>"+money(due)+"</b></span>";const tn=document.createElement("div");tn.className="trn";tn.innerHTML="Pide que te muestren el comprobante y revisa que sea por <b>"+money(due)+"</b>.<br>Esta venta <b>no entra a la caja</b>: queda en el apartado <b>Transferencias</b> del corte para revisarla al final del día.";const sw=document.createElement("button");sw.type="button";sw.className="trsw";sw.textContent="Mejor cobrar en efectivo";sw.onclick=()=>{pago="efectivo";cbPaint()};cbx.append(th,tn,sw);return}
     cbx.innerHTML="";const hd=document.createElement("div");hd.className="cbh";hd.innerHTML="<div>💵 Cobro</div><span>Total a cobrar <b>"+money(due)+"</b></span>";cbx.append(hd);
     const g=document.createElement("div");g.className="cbg";
     const mk=(t,f,on,cl)=>{const b=document.createElement("button");b.type="button";b.textContent=t;if(cl)b.className=cl;if(on)b.classList.add("on");b.onclick=f;g.append(b)};
@@ -473,9 +480,10 @@ let due=0,stage=false,paid=null,otro=false;
         else{res.className="cbh2 ok";res.innerHTML="<small>DALE DE CAMBIO</small><big>"+money(c)+"</big><div>"+money(v)+" − "+money(due)+"</div>";const ch=document.createElement("div");ch.className="ch";breakdown(Math.floor(c)).forEach(([k,d])=>{const i=document.createElement("i");i.textContent=k+" × $"+d;ch.append(i)});res.append(ch)}};
       inp.oninput=()=>{calc();Array.from(g.children).forEach(b=>b.classList.remove("on"));if(otro)g.children[7].classList.add("on")};
       w.append(lb,inp);cbx.append(w,res);calc();if(otro)inp.focus()}
-    else{const h=document.createElement("div");h.className="cbh2";h.textContent="Toca el billete con el que te paga y te digo cuánto darle de cambio";cbx.append(h)}}
+    else{const h=document.createElement("div");h.className="cbh2";h.textContent="Toca el billete con el que te paga y te digo cuánto darle de cambio";cbx.append(h)}
+    if(due>0){const sw=document.createElement("button");sw.type="button";sw.className="trsw";sw.textContent="📲 Fue por transferencia";sw.onclick=()=>{pago="transferencia";cbPaint()};cbx.append(sw)}}
   reg.onclick=async()=>{reg.disabled=true;
-    const base={dest:"Tienda",origen:"tienda",phone:"",note:"",status:"entregado"},items0=tcart.map(l=>({...l})),gross=items0.reduce((s,l)=>s+l.p*l.q,0);
+    const base={dest:"Tienda",origen:"tienda",phone:"",note:"",status:"entregado",...(pago==="transferencia"&&due>0?{pago:"transferencia"}:{})},items0=tcart.map(l=>({...l})),gross=items0.reduce((s,l)=>s+l.p*l.q,0);
     try{
       if(!card){await saleSave({...base,name:nm.value.trim()||"Mostrador",items:items0,total:gross})}
       else{const d=drinksOf(items0),n0=card.n||0,p0=card.pend||0,pl=plan(n0,p0,d,items0,"tienda"),nn=pl.nn,np=Math.min(5,Math.max(0,p0+pl.pd));
@@ -489,10 +497,12 @@ let due=0,stage=false,paid=null,otro=false;
     catch(e){alert("No se pudo guardar la venta. "+errTxt(e))}
     reg.disabled=false};
   cx.onclick=()=>$("#tienda").close();
-  [h,tilesEl,bx,pv,ql,add,cx].forEach(e=>e.classList.add("pk"));b.append(h,tilesEl,sc[0],bx,pv,ql,add,cobBtn,cbt,list,ly,nm,cbx,reg,cx);draw();paint();if(window.__cardHook){const ch=window.__cardHook;window.__cardHook=null;findCards(ch).then(r=>{if(r&&r.length===1)setCard(r[0]);else if(r&&r.length)pickList(r)}).catch(()=>{})}$("#tienda").addEventListener("close",()=>{if(scn)scn.stop()},{once:true});
+  [h,tilesEl,bx,pv,ql,add,cx].forEach(e=>e.classList.add("pk"));b.append(h,tilesEl,sc[0],bx,pv,ql,add,cobBtn,trBtn,cbt,list,ly,nm,cbx,reg,cx);draw();paint();if(window.__cardHook){const ch=window.__cardHook;window.__cardHook=null;findCards(ch).then(r=>{if(r&&r.length===1)setCard(r[0]);else if(r&&r.length)pickList(r)}).catch(()=>{})}$("#tienda").addEventListener("close",()=>{if(scn)scn.stop()},{once:true});
   $("#tienda").showModal();
 }
 function renderCorte(L,list,cash){
+  // Transferencias: NO entran al corte ni a la caja; se listan abajo para revisarlas.
+  const isTr=o=>o.pago==="transferencia",trs=list.filter(isTr).sort((a,b)=>ms(a)-ms(b));list=list.filter(o=>!isTr(o));if(cash)cash=cash.filter(o=>!isTr(o));
   const tn=list.filter(o=>o.origen==="tienda"),wn=list.filter(o=>o.origen!=="tienda");
   const gift=o=>(o.items||[]).reduce((s,i)=>s+(i.regalo||0)*(i.q||1),0),gfN=list.reduce((s,o)=>s+(o.items||[]).reduce((a,i)=>a+(i.regalo?i.q||1:0),0),0),gf=list.reduce((s,o)=>s+gift(o),0);
   const env=envOf;
@@ -508,8 +518,11 @@ function renderCorte(L,list,cash){
   const sub=document.createElement("div");sub.style.cssText="color:var(--muted);margin-top:4px";
   sub.textContent=`${list.length} ${list.length===1?"venta":"ventas"} · entregado hoy ${money(dn)}`+(pend?` · por entregar ${money(pend)}`:"");big.append(sub);
   if(gf>0){const g=document.createElement("div");g.className="gf";g.textContent=`🎁 Regalado hoy: ${money(gf)} (${gfN} ${gfN===1?"bebida gratis":"bebidas gratis"} de tarjeta de lealtad) · no suma al total`;big.append(g)}
+  let trLine="";if(trs.length){const trT0=trs.reduce((s,o)=>s+ours(o),0),fl=document.createElement("div");fl.style.cssText="display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap";n.replaceWith(fl);n.textContent=money(all+trT0);
+    const sp=(t,c)=>{const x=document.createElement("span");x.style.cssText="font-size:1rem;font-weight:700;white-space:nowrap;color:"+c;x.textContent=t;return x};
+    fl.append(n,sp(`💵 ${money(all)} efectivo`,"var(--muted)"),sp(`📲 ${money(trT0)} transferencia`,"var(--rose)"));trLine=`Efectivo: ${money(all)} · Transferencias: ${money(trT0)} · Total del día: ${money(all+trT0)}`}
   L.append(big);
-  lines.push(`Total vendido: ${money(all)} (entregado ${money(dn)}, por entregar ${money(pend)})`);if(gf>0)lines.push(`Regalado (no suma): ${money(gf)} · ${gfN} bebida(s) gratis de tarjeta`);
+  lines.push(`Total vendido: ${money(all)} (entregado ${money(dn)}, por entregar ${money(pend)})`);if(gf>0)lines.push(`Regalado (no suma): ${money(gf)} · ${gfN} bebida(s) gratis de tarjeta`);if(trLine)lines.push(trLine);
   // 2) Caja
   const cj=box("Caja"),fr=document.createElement("div");fr.className="frow";
   const inp=document.createElement("input");inp.type="number";inp.inputMode="decimal";inp.min="0";inp.placeholder="¿Cuánto había en caja al empezar el turno?";inp.value=cajaFondo==null?"":cajaFondo;
@@ -537,6 +550,14 @@ function renderCorte(L,list,cash){
   if(gf>0){const x=document.createElement("tr");x.style.cssText="color:#2f7d3b;font-weight:700";x.append(td("🎁 Regalado (no suma al total)"),td(gfN,"n"),td(money(gf),"n"));t.append(x)}
   r("Vasos vendidos",cc[0],"");r("Latas vendidas",cc[1],"");r("Helados suaves",hel,"");
   const w=document.createElement("div");w.className="tw";w.append(t);dt.append(w);L.append(dt);
+  // 5) Transferencias
+  {const tp=box("📲 Transferencias"),nt=document.createElement("p");nt.style.cssText="margin:0 0 8px;color:var(--muted);font-size:.9rem";nt.textContent="No se suman al total ni a la caja. Revisa al final del día que cada una haya llegado a la cuenta.";tp.append(nt);
+   const trT=trs.reduce((s,o)=>s+ours(o),0);lines.push("","Transferencias (no entran en caja):");
+   if(!trs.length){const e=document.createElement("p");e.className="empty";e.style.textAlign="left";e.textContent="Sin transferencias hoy";tp.append(e);lines.push("Sin transferencias")}
+   else{const t4=document.createElement("table");t4.className="tb";t4.append(head(["Hora","Cliente","Productos","Monto"]));
+     trs.forEach(o=>{const its=(o.items||[]).filter(i=>i.name!=="Costo de envío").map(i=>`${i.q} × ${i.name}`).join(", "),x=document.createElement("tr");x.append(td(hm(o)),td(o.name||"Mostrador"),td(its),td(money(ours(o)),"n"));t4.append(x);lines.push(`${hm(o)} · ${o.name||"Mostrador"} · ${money(ours(o))}`)});
+     const x=document.createElement("tr");x.className="tot";x.append(td("Total transferencias"),td(""),td(trs.length+(trs.length===1?" venta":" ventas")),td(money(trT),"n"));t4.append(x);const w4=document.createElement("div");w4.className="tw";w4.append(t4);tp.append(w4);lines.push(`Total transferencias: ${money(trT)}`)}
+   L.append(tp)}
   const cp=document.createElement("button");cp.className="csv";cp.textContent="Copiar corte";
   cp.onclick=async()=>{const txt=lines.join("\n");try{await navigator.clipboard.writeText(txt);cp.textContent="¡Copiado!"}catch(e){prompt("Copia el corte:",txt)}};
   L.append(cp);
@@ -558,7 +579,7 @@ function renderMenu(L){
 }
 function renderTienda(L,list,all){
   const [v,l]=sumCups(list),tot=list.reduce((s,o)=>s+ours(o),0),p=box("Ventas de mostrador · hoy"),b=document.createElement("button");
-  p.append(row("Ventas de mostrador",money(tot)),row("Ventas registradas",list.length),row("Vasos",v),row("Latas",l),row("Total del día (mostrador + en línea)",money((all||list).reduce((s,o)=>s+ours(o),0))));L.append(p);
+  p.append(row("Ventas de mostrador",money(tot)),row("Ventas registradas",list.length),...(list.some(o=>o.pago==="transferencia")?[row("  de ellas por transferencia",money(list.filter(o=>o.pago==="transferencia").reduce((s,o)=>s+ours(o),0)))]:[]),row("Vasos",v),row("Latas",l),row("Total del día (mostrador + en línea)",money((all||list).reduce((s,o)=>s+ours(o),0))));L.append(p);
   b.className="csv";b.textContent="+ Nueva venta de tienda";b.onclick=openSale;L.append(b);
   list.slice().sort((a,b)=>ms(b)-ms(a)).forEach(o=>L.append(card(o)));
   if(!list.length){const e=document.createElement("p");e.className="empty";e.textContent="Aún no hay ventas de tienda hoy";L.append(e)}

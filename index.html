@@ -185,7 +185,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 </dialog>
 
 <script>
-const $=s=>document.querySelector(s),money=n=>"$"+n,WA="523412082668",B=70,FOAM=10,CAN=5,ENVIO=40,envio=()=>val("e")==="CBTis"?0:ENVIO;
+const $=s=>document.querySelector(s),money=n=>"$"+n,WA="523412082668",B=70,FOAM=10,CAN=5,ENVIO=40,horaMx=()=>new Date(Date.now()-216e5).getUTCHours(),envio=()=>val("e")==="CBTis"&&horaMx()<10?0:ENVIO; // CBTis: envío gratis solo antes de las 10:00 am (hora de México)
 const FO=["Fresa","Coco","Pumpkin Spice","Matcha","Lotus","Vainilla"];
 const sabOff=(v,o)=>[...o].some(k=>k.startsWith("s|")&&String(v).toLowerCase().includes(k.slice(2).toLowerCase()));
 const FS=[["Sencillo (sin toppings)",55,0],["2 toppings",65,2],["3 toppings",75,3]];
@@ -307,7 +307,7 @@ function lines(el,edit){
   });
   el.insertAdjacentHTML("beforeend",(envio()?`<div class="ln"><div class="t"><b>Costo de envío</b></div><span>${money(envio())}</span></div>`:"")+`<div class="tot"><span>Total</span><span>${money(total()+envio())}</span></div>`);
 }
-$("#deliv").innerHTML=grp("¿Dónde te lo entregamos?","e",[["CBTis","CBTis",0],["Prepa","Prepa",0],["Otros","Otros",0]]);
+$("#deliv").innerHTML=grp("¿Dónde te lo entregamos?","e",[["CBTis","CBTis · gratis antes de 10 am",0],["Prepa","Prepa",0],["Otros","Otros",0]]);
 $("#deliv").onchange=()=>{$("#addrw").hidden=val("e")!=="Otros";lines($("#lines"),1)};
 $("#open").onclick=()=>{if(!units()){$("#menu").scrollIntoView({behavior:"smooth"});return}if(window.__gate&&window.__gate())return;$("#review").hidden=false;$("#done").hidden=true;$("#err").textContent="";lines($("#lines"),1);$("#dlg").showModal()};
 $("#back").onclick=()=>$("#dlg").close();
