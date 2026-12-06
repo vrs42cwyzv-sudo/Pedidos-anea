@@ -163,7 +163,7 @@ function card(o){
   if(o.origen!=="tienda"&&/^52\d{10}$/.test(num)&&(o.status==="nuevo"||o.status==="preparando"||o.status==="listo")){
     const w=document.createElement("a"),listo=o.status==="listo";w.className="wa";w.target="_blank";w.rel="noopener";
     w.textContent=listo?"💬 Avisar que ya está listo":"💬 Confirmar pedido por WhatsApp";
-    const nm=(o.name||"").split(" ")[0],t=listo?`Hola ${nm}, tu pedido de Anea ya está listo ☕ ¡Gracias!`:`Hola ${nm}, recibimos tu pedido en Anea y ya lo estamos preparando ☕ ¡Gracias!`;
+    const nm=(o.name||"").split(" ")[0],t=listo?((o.dest||"").startsWith("Recoger")?`Hola ${nm}, tu pedido de Anea ya está listo ☕ Ya puedes pasar por él a la tienda. ¡Gracias!`:`Hola ${nm}, tu pedido de Anea ya está listo ☕ ¡Gracias!`):`Hola ${nm}, recibimos tu pedido en Anea y ya lo estamos preparando ☕ ¡Gracias!`;
     w.href=`https://wa.me/${num}?text=${encodeURIComponent(t)}`;c.append(w);
   }
   if(o.tarjeta&&o.status!=="entregado"){const cd=needCard(o.tarjeta);if(cd){const n0=cd.n||0,d=drinksOf(o.items),pl=plan(n0,cd.pend||0,d,o.items,o.id),g=giftBox(o.items,cd,d,o.id,()=>render());
@@ -192,7 +192,7 @@ function renderStats(L,list){
   const cc=sumCups(list),tn=list.filter(o=>o.origen==="tienda"),wn=list.filter(o=>o.origen!=="tienda"),sm=a=>a.reduce((s,o)=>s+ours(o),0);
   s1.append(row("Ventas",money(tot)),row("Pedidos",n),row("Ticket promedio",n?money(tot/n):"$0"),row("Vasos vendidos",cc[0]),row("Latas vendidas",cc[1]),row(`En línea (${wn.length} pedidos)`,money(sm(wn))),row(`Tienda (${tn.length} ventas)`,money(sm(tn))),row(`📲 Por transferencia (${list.filter(o=>o.pago==="transferencia").length})`,money(sm(list.filter(o=>o.pago==="transferencia")))));L.append(s1);
   const pr={},lg={};
-  list.forEach(o=>{(o.items||[]).filter(i=>i.name!=="Costo de envío").forEach(i=>{const p=pr[i.name]=pr[i.name]||{q:0,m:0};p.q+=i.q;p.m+=i.q*i.p});const d=o.dest||"",l=d.startsWith("CBTis")?"CBTis":d.startsWith("Prepa")?"Prepa":"Otros",z=lg[l]=lg[l]||{n:0,m:0};z.n++;z.m+=o.total||0});
+  list.forEach(o=>{(o.items||[]).filter(i=>i.name!=="Costo de envío").forEach(i=>{const p=pr[i.name]=pr[i.name]||{q:0,m:0};p.q+=i.q;p.m+=i.q*i.p});const d=o.dest||"",l=d.startsWith("CBTis")?"CBTis":d.startsWith("Prepa")?"Prepa":d.startsWith("Recoger")?"Recoger en tienda":"Otros",z=lg[l]=lg[l]||{n:0,m:0};z.n++;z.m+=o.total||0});
   const s2=box("Lo más vendido");
   Object.entries(pr).sort((a,b)=>b[1].q-a[1].q).slice(0,8).forEach(([k,v])=>s2.append(row(`${k} × ${v.q}`,money(v.m))));
   if(!n)s2.append(row("Sin datos en este periodo",""));L.append(s2);
@@ -310,7 +310,9 @@ const saleSave=o=>addDoc(collection(db,"orders"),{...o,day:today(),createdAt:ser
 // Solo cuentan estas bebidas (lista blanca). Todo lo demás (snacks, postres, envío, productos nuevos) NO cuenta.
 const DRK=/^(Strawberry matcha|Latte|Pumpkin spice|Matcha|Americano|Chai latte|Taro|Moka|Chocolate|Oreo|Capuchino|Helado suave)/;
 // "Pan de muerto" de temporada es bebida (lleva leche); el pan de muerto de postres (sin leche) no cuenta
-const isDr=i=>i.b!=null?!!i.b:(DRK.test(i.name||"")||(/^Pan de muerto/.test(i.name||"")&&/leche/i.test(i.opt||"")));
+const isDr=i=>{if(i.b!=null)return!!i.b;const nm=i.name||"";if(/^Pan de muerto/.test(nm))return/leche/i.test(i.opt||"");if(DRK.test(nm))return true;return drMenu(nm)};
+// Bebidas nuevas del menú (Productos): cuentan sello si no son Snacks/Postres, igual que la ★ de la página de clientes
+const drMenu=nm=>{let r=false,L=0;try{(MENU_RAW||[]).forEach(g=>(g.i||[]).forEach(it=>{if(it.n&&nm.startsWith(it.n)&&it.n.length>L){L=it.n.length;r=it.b!=null?!!it.b:!(g.c==="Snacks"||g.c==="Postres")}}))}catch(e){}return r};
 const drinksOf=items=>(items||[]).reduce((a,i)=>a+(isDr(i)&&(i.p>0||i.regalo)?(i.q||1):0),0);
 const calc=(n,d)=>({f:Math.floor((n+d)/10),nn:(n+d)%10});
 const whoIs=()=>owner?"Patrón":"Empleado";
@@ -324,9 +326,9 @@ function plan(n0,p0,d,items,key){const pk=giftPick[key],ks=[];items.forEach((i,k
   const t=n0+d,f=Math.floor(t/10);
   if(f>=1){
     if(!ks.length||pk==="later")return{cr:1,mode:"save",gi:-1,nn:t%10,pd:1,gift:0,add:d};
-    return{cr:1,mode:"cross",gi:pick(),nn:t%10,pd:Math.min(1,f-1),gift:1,add:Math.max(0,d-1)}}
+    let nn=t%10+1,pd=Math.min(1,f-1);if(nn>=10){nn-=10;pd=1}return{cr:1,mode:"cross",gi:pick(),nn,pd,gift:1,add:d}}
   if(p0>0&&ks.length&&pk!=="none"){let gi=-1;if(typeof pk==="number"&&items[pk]&&elig(items[pk]))gi=pk;else if(pk===undefined)gi=items.findIndex(i=>i.canje&&elig(i));
-    if(gi>=0){const t2=n0+d-1,f2=Math.floor(t2/10);return{cr:f2>0?1:0,mode:"pend",gi,nn:t2%10,pd:-1+Math.min(1,f2),gift:1,add:Math.max(0,d-1)}}}
+    if(gi>=0){const t2=n0+d,f2=Math.floor(t2/10);return{cr:f2>0?1:0,mode:"pend",gi,nn:t2%10,pd:-1+Math.min(1,f2),gift:1,add:d}}}
   return{cr:0,mode:"none",gi:-1,nn:t%10,pd:0,gift:0,add:d}}
 function giftBox(items,card,d,key,rr){const n0=card.n||0,p0=card.pend||0,f=Math.floor((n0+d)/10);if(!f&&p0<=0)return null;
   const ks=[];items.forEach((i,k)=>{if(elig(i))ks.push(k)});const pl=plan(n0,p0,d,items,key);
@@ -636,12 +638,12 @@ function startClientes(){if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=nul
   unsubL=onSnapshot(query(collection(db,"sellos"),orderBy("t","desc"),limit(1500)),s=>{sellos=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="K"&&!typing())render()},e=>{})}
 const tmOf=e=>e.t&&e.t.toDate?e.t.toDate().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
 function lineE(e,showName){const li=document.createElement("li"),nmS=showName?` · ${e.name} · `:" · ";
-  if(e.k==="manual"){li.className="gm";li.textContent=`${tmOf(e)}${nmS}🎁 bebida gratis dada a mano, tarjeta reiniciada (${e.who})`;return li}
+  if(e.k==="manual"){li.className="gm";li.textContent=`${tmOf(e)}${nmS}🎁 bebida gratis dada a mano · +1 sello, tarjeta nueva (${e.who})`;return li}
   if(e.k==="ajuste"){if(e.add<0){li.className="rmv";li.textContent=`${tmOf(e)}${nmS}➖ se quitaron ${-e.add} ${e.add===-1?"sello":"sellos"} (${e.who}) ⚠ revisar`}else{li.className="bd";li.textContent=`${tmOf(e)}${nmS}ajuste manual +${e.add} ${e.add===1?"sello":"sellos"} (${e.who}) ⚠ revisar`}return li}
-  const bad=e.add>e.dr-e.g;if(bad)li.className="bd";
+  const bad=e.add>e.dr;if(bad)li.className="bd";
   li.textContent=`${tmOf(e)}${nmS}${e.dr} ${e.dr===1?"bebida":"bebidas"} · +${e.add} ${e.add===1?"sello":"sellos"}${e.g?" · 🎁 bebida gratis":""} (${e.who})${e.k==="entrega"?" · al entregar":""}${bad?" ⚠ más sellos que bebidas":""}`;return li}
 function dayBlocks(L,list,showName,openFirst){const g={};list.forEach(e=>{(g[e.day]=g[e.day]||[]).push(e)});
-  Object.keys(g).sort().reverse().forEach((d,k)=>{const es=g[d],vs=es.filter(e=>e.k!=="ajuste"&&e.k!=="manual"),dr=vs.reduce((a,e)=>a+e.dr,0),ad=vs.reduce((a,e)=>a+e.add,0),gfV=vs.reduce((a,e)=>a+e.g,0),gf=gfV+es.filter(e=>e.k==="manual").length,rm=es.filter(e=>e.k==="ajuste"&&e.add<0).reduce((a,e)=>a-e.add,0),pl=es.filter(e=>e.k==="ajuste"&&e.add>0).reduce((a,e)=>a+e.add,0),bad=ad>dr-gfV||pl>0;
+  Object.keys(g).sort().reverse().forEach((d,k)=>{const es=g[d],vs=es.filter(e=>e.k!=="ajuste"&&e.k!=="manual"),dr=vs.reduce((a,e)=>a+e.dr,0),ad=vs.reduce((a,e)=>a+e.add,0),gfV=vs.reduce((a,e)=>a+e.g,0),gf=gfV+es.filter(e=>e.k==="manual").length,rm=es.filter(e=>e.k==="ajuste"&&e.add<0).reduce((a,e)=>a-e.add,0),pl=es.filter(e=>e.k==="ajuste"&&e.add>0).reduce((a,e)=>a+e.add,0),bad=ad>dr||pl>0;
     const dt=document.createElement("details");dt.className="dy";if(openFirst&&k===0)dt.open=true;const su=document.createElement("summary");
     const cell=(t,c)=>{const x=document.createElement("span");x.textContent=t;if(c)x.className=c;su.append(x)};cell(dayLabel(d));cell(`${vs.length} ${vs.length===1?"visita":"visitas"}`);cell(`${dr} bebidas`);cell(`${ad} sellos${bad?" ⚠":""}`,bad?"bd":"");
     if(gf)cell(`🎁 ${gf} ${gf===1?"bebida regalada":"bebidas regaladas"}`,"gr2");if(rm)cell(`➖ ${rm} quitados ⚠`,"rmv2");if(pl)cell(`➕ ${pl} sumados a mano ⚠`,"rmv2");
@@ -726,9 +728,9 @@ function renderClienta(L,c){const n=c.n||0;if(kT==null||window.__kTn!==n){kT=n;w
   p.append(row("Sellos",n+" de 10"),row("Visitas",vs.length),row("Bebidas",vs.reduce((a,e)=>a+e.dr,0)));
   const gf=document.createElement("div");gf.className="lyg";gf.textContent=`🎁 Bebidas gratis: ${c.gifts||0} · tarjeta reiniciada ${c.gifts||0} ${(c.gifts||0)===1?"vez":"veces"}${c.pend?` · 🎁 guardadas para la próxima: ${c.pend}`:""}`;p.append(gf);
   {const gb=document.createElement("button");gb.type="button";gb.className="gmb";let arm=false;const n0=c.n||0,pd=c.pend||0;
-   const lbl=()=>gb.textContent=arm?(pd?"✓ Toca otra vez: se descuenta 1 bebida guardada":n0>=9?"✓ Toca otra vez: la tarjeta queda en 0":`⚠ Solo tiene ${n0} sellos. Toca otra vez para reiniciarla en 0`):"🎁 Ya se le dio su bebida gratis (registrar canje)";lbl();
+   const lbl=()=>gb.textContent=arm?(pd?"✓ Toca otra vez: se descuenta 1 bebida guardada":n0>=9?"✓ Toca otra vez: tarjeta nueva con 1 sello (el de esta bebida)":`⚠ Solo tiene ${n0} sellos. Toca otra vez y quedará en 1`):"🎁 Ya se le dio su bebida gratis (registrar canje)";lbl();
    gb.onclick=async()=>{if(!arm){arm=true;gb.classList.add("ok");lbl();setTimeout(()=>{if(arm&&gb.isConnected){arm=false;gb.classList.remove("ok");lbl()}},6000);return}
-     gb.disabled=true;try{const b=writeBatch(db);b.update(doc(db,"clientes",c.id),pd?{pend:pd-1,gifts:(c.gifts||0)+1}:{n:0,gifts:(c.gifts||0)+1});b.set(doc(collection(db,"sellos")),{cid:c.id,name:c.name,day:today(),t:serverTimestamp(),who:"Patrón",add:0,dr:0,g:1,k:"manual"});await b.commit();kT=null}catch(e){alert("No se pudo guardar. "+errTxt(e));gb.disabled=false}};
+     gb.disabled=true;try{const b=writeBatch(db);b.update(doc(db,"clientes",c.id),pd?{pend:pd-1,n:Math.min(9,n0+1),gifts:(c.gifts||0)+1}:{n:1,gifts:(c.gifts||0)+1});b.set(doc(collection(db,"sellos")),{cid:c.id,name:c.name,day:today(),t:serverTimestamp(),who:"Patrón",add:1,dr:1,g:1,k:"manual"});await b.commit();kT=null}catch(e){alert("No se pudo guardar. "+errTxt(e));gb.disabled=false}};
    const gh=document.createElement("p");gh.className="gmh";gh.textContent="Úsalo si le diste la bebida gratis sin canjearla en el sistema. Así ya no le sale «Canjear» y no la puede usar dos veces.";p.append(gb,gh)}
   const ed=document.createElement("div");ed.style.marginTop="12px";const th=document.createElement("b");th.textContent="Editar sellos (solo patrón)";ed.append(th);
   const pk=document.createElement("div");pk.className="kpk";
