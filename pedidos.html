@@ -89,6 +89,7 @@ a.wa{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:999px;
 .cbh2{margin-top:10px;border-radius:12px;padding:10px;text-align:center;background:#f3ebe7;color:var(--muted)}.cbh2.ok{background:#e0f1e3;border:1.5px solid #9fd5a4;color:#256b3a}.cbh2.no{background:#fde8e8;border:1.5px solid #e9a3a3;color:#a12b2b}.cbh2 small{display:block;font-weight:800;letter-spacing:.08em;font-size:.72rem}.cbh2 big{display:block;font-size:2.6rem;font-weight:900;line-height:1.1}.cbh2 .ch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.cbh2 .ch i{font-style:normal;font-weight:800;background:#fff;border:1px solid #9fd5a4;border-radius:10px;padding:5px 10px}
 .lyb{margin:12px 0;padding:12px;border:2px dashed var(--pink-d);border-radius:14px;background:#fff}.lyh{font-weight:800;margin-bottom:8px;color:var(--rose)}.lyn{font-size:1.25rem;font-weight:700;background:#e8f6e9;border:1px solid #9fd5a4;border-radius:10px;padding:10px;margin-bottom:6px}
 .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}.dots i{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--rose);font-style:normal;font-size:.7rem;display:flex;align-items:center;justify-content:center;color:var(--rose)}.dots i.f{background:var(--rose);color:#fff;border-style:solid}.dots i.nw{border:2px solid #5fa86a;color:#3f8a4a}.dots i.g{border-color:#b8861b}.dots i.g.f{background:#e9b949}
+.gm{color:#2f7d3b;font-weight:700}.gmb{width:100%;margin-top:10px;padding:13px;background:#e8f6e9;border:2px solid #5fa86a;color:#2f7d3b}.gmb.ok{background:#5fa86a;color:#fff}.gmh{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
 .lyx{font-weight:700;margin:4px 0}.lyw2{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff3d4;border:1px solid #e9b949;color:#7a5200;font-size:.9rem}
 .scv{width:100%;max-height:260px;border-radius:12px;margin-top:8px;background:#000;object-fit:cover}.sce{margin:6px 0;color:#a33}.lk{border:0;background:none;color:var(--muted);text-decoration:underline;padding:6px}
 .kfl{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px}.dy{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:6px}.dy summary{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;padding:10px;font-weight:700;font-size:.9rem;cursor:pointer}.dy ul{margin:0;padding:0 10px 8px;list-style:none;font-size:.85rem}.dy li{padding:6px 0;border-top:1px solid #eee}.dy .bd,.dy li.bd{color:#c0392b;font-weight:700}.dy li.rmv{background:#fff3d4;color:#8a5a00;font-weight:700;padding:6px}.wh{color:var(--muted);font-weight:400}.gr{color:#2f7d3b;font-weight:800}.gr2{grid-column:1/-1;color:#2f7d3b;background:#e8f6e9;border-radius:8px;padding:3px 8px;font-size:.82rem}.rmv2{grid-column:1/-1;color:#8a5a00;background:#fff3d4;border-radius:8px;padding:3px 8px;font-size:.82rem}
@@ -107,10 +108,10 @@ a.wa{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:999px;
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,query,where,orderBy,limit,onSnapshot,doc,updateDoc,addDoc,deleteDoc,setDoc,getDoc,getDocs,writeBatch,arrayUnion,arrayRemove,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,query,where,orderBy,limit,onSnapshot,doc,updateDoc,addDoc,deleteDoc,setDoc,getDoc,getDocFromServer,getDocs,writeBatch,arrayUnion,arrayRemove,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyC06tHtumXz4YOimZHMMv7CLaE9bJD5Xh8",authDomain:"anea-pedidos.firebaseapp.com",projectId:"anea-pedidos",appId:"1:940121031481:web:78b3989fd086354de35ee8"}),auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
 const OWNER="warrior101204@gmail.com";
-let tab="A",orders=[],first=true,unsub=null,ctx=null,owner=false,qDay="",stock=[],unsubS=null,off=new Set(),unsubO=null,cajaFondo=null,unsubC=null,unsub2=null,partA=[],partB=[],f2=true,otros=[],unsubX=null,clientes=[],sellos=[],unsubK=null,unsubL=null,cardCache={},kSel=null,kQ="",kT=null;
+let hist=[],histOn=false,tab="A",orders=[],first=true,unsub=null,ctx=null,owner=false,qDay="",stock=[],unsubS=null,off=new Set(),unsubO=null,cajaFondo=null,unsubC=null,unsub2=null,partA=[],partB=[],f2=true,otros=[],unsubX=null,clientes=[],sellos=[],unsubK=null,unsubL=null,cardCache={},kSel=null,kQ="",kT=null;
 const delivDay=o=>o.deliveredAt&&o.deliveredAt.toMillis?mx(o.deliveredAt.toMillis()):dayOf(o);
 const dayLabel=d=>d===today()?"Hoy":d===mx(Date.now()-864e5)?"Ayer":new Date(d+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
 function segCards(L,arr,oldestFirst,suf){
@@ -370,7 +371,7 @@ function scanner(onCards){const w=document.createElement("div");
   w.querySelector(".scs").onclick=()=>lookup(inp.value);inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();lookup(inp.value)}};
   return{el:w,stop}}
 function needCard(uid){const c=cardCache[uid];if(c)return c.loading?null:c.d;cardCache[uid]={loading:true};getDoc(doc(db,"clientes",uid)).then(s=>{cardCache[uid]={d:s.exists()?{id:s.id,...s.data()}:null};if(!typing())render()}).catch(()=>{delete cardCache[uid]});return null}
-async function deliverWithCard(o){try{const cs=await getDoc(doc(db,"clientes",o.tarjeta));if(!cs.exists())throw 0;const c={id:cs.id,...cs.data()},n0=c.n||0,d=drinksOf(o.items),p0=c.pend||0,pl=plan(n0,p0,d,o.items,o.id),nn=pl.nn;
+async function deliverWithCard(o){try{const cs=await getDocFromServer(doc(db,"clientes",o.tarjeta));if(!cs.exists())throw 0;const c={id:cs.id,...cs.data()},n0=c.n||0,d=drinksOf(o.items),p0=c.pend||0,pl=plan(n0,p0,d,o.items,o.id),nn=pl.nn;
     if(d===0||cool(c)){await updateDoc(doc(db,"orders",o.id),{status:"entregado",deliveredAt:serverTimestamp()});if(d>0)alert("Entregado, pero NO se sumaron sellos: a esta clienta ya se le selló hace menos de 2 minutos. Avisa al patrón si hace falta.");return}
     const g=pl.gi>=0?giftify(o.items,pl.gi):{items:o.items,gift:0},b=writeBatch(db),np=Math.min(5,Math.max(0,p0+pl.pd));
     b.update(doc(db,"orders",o.id),{status:"entregado",deliveredAt:serverTimestamp(),items:g.items,total:(o.total||0)-g.gift,sellos:{add:pl.add,from:n0,to:nn,gift:pl.gift,...(pl.mode==="save"?{save:1}:{}),...(pl.mode==="pend"?{used:1}:{})}});
@@ -486,7 +487,11 @@ let due=0,stage=false,paid=null,otro=false,pago="efectivo";
     const base={dest:"Tienda",origen:"tienda",phone:"",note:"",status:"entregado",...(pago==="transferencia"&&due>0?{pago:"transferencia"}:{})},items0=tcart.map(l=>({...l})),gross=items0.reduce((s,l)=>s+l.p*l.q,0);
     try{
       if(!card){await saleSave({...base,name:nm.value.trim()||"Mostrador",items:items0,total:gross})}
-      else{const d=drinksOf(items0),n0=card.n||0,p0=card.pend||0,pl=plan(n0,p0,d,items0,"tienda"),nn=pl.nn,np=Math.min(5,Math.max(0,p0+pl.pd));
+      else{let fresh=null;try{const fs=await getDocFromServer(doc(db,"clientes",card.id));if(!fs.exists())throw{code:"not-found"};fresh={id:fs.id,...fs.data()}}
+        catch(e){await saleSave({...base,name:card.name,tarjeta:card.id,items:items0,total:gross});alert("Venta registrada SIN sellos ni bebida gratis porque no se pudo leer la tarjeta. "+errTxt(e)+". Cóbrala completa y avisa al patrón.");tcart=[];delete giftPick.tienda;$("#tienda").close();reg.disabled=false;return}
+        if((fresh.n||0)!==(card.n||0)||(fresh.pend||0)!==(card.pend||0)){card=fresh;reg.disabled=false;paint();alert(`La tarjeta de ${fresh.name} cambió: ahora tiene ${fresh.n||0} sellos. Revisa la bebida gratis y vuelve a tocar Registrar.`);return}
+        card=fresh;
+        const d=drinksOf(items0),n0=card.n||0,p0=card.pend||0,pl=plan(n0,p0,d,items0,"tienda"),nn=pl.nn,np=Math.min(5,Math.max(0,p0+pl.pd));
         if(d===0||cool(card)){await saleSave({...base,name:card.name,tarjeta:card.id,items:items0,total:gross});if(d>0)alert("Venta registrada, pero NO se sumaron sellos: a esta clienta ya se le selló hace menos de 2 minutos.")}
         else{const g=pl.gi>=0?giftify(items0,pl.gi):{items:items0,gift:0},ref=doc(collection(db,"orders")),b=writeBatch(db);
           b.set(ref,{...base,name:card.name,tarjeta:card.id,items:g.items,total:gross-g.gift,day:today(),createdAt:serverTimestamp()});
@@ -600,24 +605,25 @@ function render(){
   if(tab==="S"&&owner){renderStock(L);return}
   if(tab==="K"&&owner){renderClientas(L);return}
   if(tab==="P"&&owner){renderProductos(L);return}
-  if(tab==="H"&&owner){const per_=orders.filter(inPer);renderStats(L,per_);if(per==="1")renderCorte(L,per_,cash);renderTable(L,per_);return}
+  if(tab==="H"&&owner){if(!hist.length&&per!=="1"){loadHist();const w=document.createElement("p");w.className="empty";w.textContent=histOn?"Cargando historial…":"No se pudo cargar el historial (sin internet o límite de Firebase). Intenta más tarde.";L.append(w)}const per_=orders.filter(inPer);renderStats(L,per_);if(per==="1")renderCorte(L,per_,cash);renderTable(L,per_);return}
   const arr=tab==="D"?done:act;
   if(!arr.length){const p=document.createElement("p");p.className="empty";p.textContent="Sin pedidos";L.append(p);return}
   segCards(L,arr,tab!=="D",tab!=="D"?" por atender":"");
 }
-function tabs(k){tab=k;["A","D","T","C","M","H","S","K","P"].forEach(j=>$("#t"+j).className=j===k?"on":"");render()}
+function loadHist(){if(histOn||!owner)return;histOn=true;getDocs(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(1000))).then(s=>{hist=s.docs.map(d=>({id:d.id,...d.data()}));const ids=new Set([...partA,...partB].map(o=>o.id));orders=[...partA,...partB,...hist.filter(o=>!ids.has(o.id))].sort((a,b)=>ms(b)-ms(a));if(!typing())render()}).catch(e=>{histOn=false;hist=[]})}
+function tabs(k){tab=k;if(k==="K"&&owner&&!unsubK)startClientes();if(k==="H")loadHist();["A","D","T","C","M","H","S","K","P"].forEach(j=>$("#t"+j).className=j===k?"on":"");render()}
 ["A","D","T","C","M","H","S","K","P"].forEach(k=>$("#t"+k).onclick=()=>tabs(k));
 function start(){
   if(unsub)unsub();if(unsub2)unsub2();unsub2=null;first=true;f2=true;partA=[];partB=[];qDay=today();startCaja();
   const c=collection(db,"orders"),err=e=>{$("#list").textContent="No se pudieron leer los pedidos ("+e.code+")"};
-  const upd=()=>{orders=[...partA,...partB].sort((a,b)=>ms(b)-ms(a));if(tab!=="S"&&!typing())render()};
+  const upd=()=>{const ids=new Set([...partA,...partB].map(o=>o.id));orders=[...partA,...partB,...hist.filter(o=>!ids.has(o.id))].sort((a,b)=>ms(b)-ms(a));if(tab!=="S"&&!typing())render()};
   const watch=(q,isA)=>onSnapshot(q,s=>{
     const fl=isA?first:f2;
     if(!fl&&s.docChanges().some(c=>c.type==="added"&&c.doc.data().origen!=="tienda"))beep();
     if(isA)first=false;else f2=false;
     const arr=s.docs.map(d=>({id:d.id,...d.data()}));if(isA)partA=arr;else partB=arr;upd();
   },err);
-  if(owner)unsub=watch(query(c,orderBy("createdAt","desc"),limit(1000)),true);
+  if(owner){unsub=watch(query(c,where("day",">=",mx(Date.now()-3*864e5))),true);if(histOn){histOn=false;loadHist()}}
   else{unsub=watch(query(c,where("day","==",qDay)),true);unsub2=watch(query(c,where("day","==",mx(Date.now()-864e5))),false)}
 }
 let cierre={on:false,msg:""},unsubCi=null;
@@ -625,16 +631,17 @@ function startCierre(){if(unsubCi)unsubCi();unsubCi=onSnapshot(doc(db,"config","
 function startOff(){if(unsubO)unsubO();unsubO=onSnapshot(doc(db,"config","agotados"),s=>{off=new Set(s.exists()?(s.data().off||[]):[]);if(tab!=="S"&&!typing())render()},e=>{})}
 function startOtros(){if(unsubX)unsubX();unsubX=onSnapshot(doc(db,"config","otros"),s=>{otros=s.exists()?(s.data().items||[]).filter(o=>o&&o.n&&o.p>0):[]},e=>{})}
 async function saveOtros(list){await setDoc(doc(db,"config","otros"),{items:list.slice(-60),updatedAt:serverTimestamp()},{merge:true})}
-function startClientes(){if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];if(!owner)return;
+function startClientes(){if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];if(!owner||tab!=="K")return;
   unsubK=onSnapshot(query(collection(db,"clientes"),orderBy("name"),limit(1000)),s=>{clientes=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="K"&&!typing())render()},e=>{});
   unsubL=onSnapshot(query(collection(db,"sellos"),orderBy("t","desc"),limit(1500)),s=>{sellos=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="K"&&!typing())render()},e=>{})}
 const tmOf=e=>e.t&&e.t.toDate?e.t.toDate().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
 function lineE(e,showName){const li=document.createElement("li"),nmS=showName?` · ${e.name} · `:" · ";
+  if(e.k==="manual"){li.className="gm";li.textContent=`${tmOf(e)}${nmS}🎁 bebida gratis dada a mano, tarjeta reiniciada (${e.who})`;return li}
   if(e.k==="ajuste"){if(e.add<0){li.className="rmv";li.textContent=`${tmOf(e)}${nmS}➖ se quitaron ${-e.add} ${e.add===-1?"sello":"sellos"} (${e.who}) ⚠ revisar`}else{li.className="bd";li.textContent=`${tmOf(e)}${nmS}ajuste manual +${e.add} ${e.add===1?"sello":"sellos"} (${e.who}) ⚠ revisar`}return li}
   const bad=e.add>e.dr-e.g;if(bad)li.className="bd";
   li.textContent=`${tmOf(e)}${nmS}${e.dr} ${e.dr===1?"bebida":"bebidas"} · +${e.add} ${e.add===1?"sello":"sellos"}${e.g?" · 🎁 bebida gratis":""} (${e.who})${e.k==="entrega"?" · al entregar":""}${bad?" ⚠ más sellos que bebidas":""}`;return li}
 function dayBlocks(L,list,showName,openFirst){const g={};list.forEach(e=>{(g[e.day]=g[e.day]||[]).push(e)});
-  Object.keys(g).sort().reverse().forEach((d,k)=>{const es=g[d],vs=es.filter(e=>e.k!=="ajuste"),dr=vs.reduce((a,e)=>a+e.dr,0),ad=vs.reduce((a,e)=>a+e.add,0),gf=vs.reduce((a,e)=>a+e.g,0),rm=es.filter(e=>e.k==="ajuste"&&e.add<0).reduce((a,e)=>a-e.add,0),pl=es.filter(e=>e.k==="ajuste"&&e.add>0).reduce((a,e)=>a+e.add,0),bad=ad>dr-gf||pl>0;
+  Object.keys(g).sort().reverse().forEach((d,k)=>{const es=g[d],vs=es.filter(e=>e.k!=="ajuste"&&e.k!=="manual"),dr=vs.reduce((a,e)=>a+e.dr,0),ad=vs.reduce((a,e)=>a+e.add,0),gfV=vs.reduce((a,e)=>a+e.g,0),gf=gfV+es.filter(e=>e.k==="manual").length,rm=es.filter(e=>e.k==="ajuste"&&e.add<0).reduce((a,e)=>a-e.add,0),pl=es.filter(e=>e.k==="ajuste"&&e.add>0).reduce((a,e)=>a+e.add,0),bad=ad>dr-gfV||pl>0;
     const dt=document.createElement("details");dt.className="dy";if(openFirst&&k===0)dt.open=true;const su=document.createElement("summary");
     const cell=(t,c)=>{const x=document.createElement("span");x.textContent=t;if(c)x.className=c;su.append(x)};cell(dayLabel(d));cell(`${vs.length} ${vs.length===1?"visita":"visitas"}`);cell(`${dr} bebidas`);cell(`${ad} sellos${bad?" ⚠":""}`,bad?"bd":"");
     if(gf)cell(`🎁 ${gf} ${gf===1?"bebida regalada":"bebidas regaladas"}`,"gr2");if(rm)cell(`➖ ${rm} quitados ⚠`,"rmv2");if(pl)cell(`➕ ${pl} sumados a mano ⚠`,"rmv2");
@@ -708,16 +715,21 @@ function renderClientas(L){
   if(!sellos.length){const e=document.createElement("p");e.className="empty";e.textContent="Aún no hay movimientos de tarjetas";L.append(e)}else dayBlocks(L,sellos,true,true);
   const q=box("Clientas con tarjeta ("+clientes.length+")"),f=document.createElement("input");f.className="kfl";f.placeholder="Buscar por nombre o teléfono";f.value=kQ;q.append(f);
   const tb=document.createElement("table");tb.className="tb";tb.append(head(["Clienta","Visitas","Bebidas","Gratis","Sellos"]));
-  const by={};sellos.forEach(e=>{const x=by[e.cid]=by[e.cid]||{v:0,d:0};if(e.k!=="ajuste"){x.v++;x.d+=e.dr}});
+  const by={};sellos.forEach(e=>{const x=by[e.cid]=by[e.cid]||{v:0,d:0};if(e.k!=="ajuste"&&e.k!=="manual"){x.v++;x.d+=e.dr}});
   const draw=()=>{[...tb.querySelectorAll("tr.kc")].forEach(r=>r.remove());const t=kQ.trim().toLowerCase(),d=kQ.replace(/\D/g,"");
     clientes.filter(c=>!t||c.name.toLowerCase().includes(t)||(d&&(c.phone||"").includes(d))).forEach(c=>{const x=by[c.id]||{v:0,d:0},r=document.createElement("tr");r.className="kc";r.append(td(c.name+" · "+(c.phone||"")),td(x.v,"n"),td(x.d,"n"),td(c.gifts?"🎁 "+c.gifts:"—","n"),td((c.n||0)+"/10"+((c.n||0)>=9||c.pend?" 🎁":"")+(c.pend?" ×"+c.pend:""),"n"));r.onclick=()=>{kSel=c.id;kT=null;render()};tb.append(r)})};
   f.oninput=()=>{kQ=f.value;draw()};draw();const w=document.createElement("div");w.className="tw";w.append(tb);q.append(w);L.append(q)}
-function renderClienta(L,c){const n=c.n||0;if(kT==null)kT=n;const p=box(c.name);
+function renderClienta(L,c){const n=c.n||0;if(kT==null||window.__kTn!==n){kT=n;window.__kTn=n}const p=box(c.name);
   const bk=document.createElement("button");bk.className="csv";bk.textContent="← Volver a la lista";bk.onclick=()=>{kSel=null;kT=null;render()};L.append(bk);
   const ln=document.createElement("p");ln.style.cssText="margin:0 0 6px;color:var(--muted)";ln.textContent=`${c.phone||""} · ${c.code||""}`;p.append(ln);
-  const mine=sellos.filter(e=>e.cid===c.id),vs=mine.filter(e=>e.k!=="ajuste");
+  const mine=sellos.filter(e=>e.cid===c.id),vs=mine.filter(e=>e.k!=="ajuste"&&e.k!=="manual");
   p.append(row("Sellos",n+" de 10"),row("Visitas",vs.length),row("Bebidas",vs.reduce((a,e)=>a+e.dr,0)));
   const gf=document.createElement("div");gf.className="lyg";gf.textContent=`🎁 Bebidas gratis: ${c.gifts||0} · tarjeta reiniciada ${c.gifts||0} ${(c.gifts||0)===1?"vez":"veces"}${c.pend?` · 🎁 guardadas para la próxima: ${c.pend}`:""}`;p.append(gf);
+  {const gb=document.createElement("button");gb.type="button";gb.className="gmb";let arm=false;const n0=c.n||0,pd=c.pend||0;
+   const lbl=()=>gb.textContent=arm?(pd?"✓ Toca otra vez: se descuenta 1 bebida guardada":n0>=9?"✓ Toca otra vez: la tarjeta queda en 0":`⚠ Solo tiene ${n0} sellos. Toca otra vez para reiniciarla en 0`):"🎁 Ya se le dio su bebida gratis (registrar canje)";lbl();
+   gb.onclick=async()=>{if(!arm){arm=true;gb.classList.add("ok");lbl();setTimeout(()=>{if(arm&&gb.isConnected){arm=false;gb.classList.remove("ok");lbl()}},6000);return}
+     gb.disabled=true;try{const b=writeBatch(db);b.update(doc(db,"clientes",c.id),pd?{pend:pd-1,gifts:(c.gifts||0)+1}:{n:0,gifts:(c.gifts||0)+1});b.set(doc(collection(db,"sellos")),{cid:c.id,name:c.name,day:today(),t:serverTimestamp(),who:"Patrón",add:0,dr:0,g:1,k:"manual"});await b.commit();kT=null}catch(e){alert("No se pudo guardar. "+errTxt(e));gb.disabled=false}};
+   const gh=document.createElement("p");gh.className="gmh";gh.textContent="Úsalo si le diste la bebida gratis sin canjearla en el sistema. Así ya no le sale «Canjear» y no la puede usar dos veces.";p.append(gb,gh)}
   const ed=document.createElement("div");ed.style.marginTop="12px";const th=document.createElement("b");th.textContent="Editar sellos (solo patrón)";ed.append(th);
   const pk=document.createElement("div");pk.className="kpk";
   for(let i=1;i<=10;i++){let el;if(i===10){el=document.createElement("span");el.className="g";el.textContent="🎁"}else{el=document.createElement("button");el.type="button";let cl="",t=i;if(i<=n&&i<=kT){cl="f";t="♥"}else if(i>n&&i<=kT){cl="nw";t="+"}else if(i<=n&&i>kT){cl="rm";t="✕"}el.className=cl;el.textContent=t;el.onclick=()=>{kT=(i===kT)?i-1:i;render()}}pk.append(el)}
@@ -741,7 +753,7 @@ onAuthStateChanged(auth,u=>{
     ["A","D","T","C","M","H","S","K","P"].forEach(j=>$("#t"+j).className=j===tab?"on":"");
     if(pendingCode){window.__cardHook=pendingCode;pendingCode="";setTimeout(()=>{tabs("T");openSale()},500)}
     start();startStock();startMenu();startOff();startCierre();startOtros();startClientes();awake();$("#snd").hidden=!!ctx&&ctx.state==="running";render();
-  }else{if(unsub)unsub();if(unsub2)unsub2();unsub2=null;partA=[];partB=[];if(unsubS)unsubS();if(unsubO)unsubO();if(unsubC)unsubC();if(unsubX)unsubX();unsubX=null;otros=[];if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];cardCache={};kSel=null;unsub=null;unsubS=null;unsubO=null;unsubC=null;orders=[];stock=[];off=new Set();cajaFondo=null}
+  }else{if(unsub)unsub();if(unsub2)unsub2();unsub2=null;partA=[];partB=[];if(unsubS)unsubS();if(unsubO)unsubO();if(unsubC)unsubC();if(unsubX)unsubX();unsubX=null;otros=[];if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];hist=[];histOn=false;cardCache={};kSel=null;unsub=null;unsubS=null;unsubO=null;unsubC=null;orders=[];stock=[];off=new Set();cajaFondo=null}
 });
 $("#in").onclick=async()=>{
   $("#lerr").textContent="";audio();
