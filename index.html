@@ -186,7 +186,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 
 <script>
 const $=s=>document.querySelector(s),money=n=>"$"+n,WA="523412082668",B=70,FOAM=10,CAN=5,ENVIO=40,horaMx=()=>new Date(Date.now()-216e5).getUTCHours(),envio=()=>val("e")==="Recoger en tienda"||(val("e")==="CBTis"&&horaMx()<10)?0:ENVIO; // CBTis: envío gratis solo antes de las 10:00 am (hora de México)
-const FO=["Fresa","Coco","Pumpkin Spice","Matcha","Lotus","Vainilla"];
+const FO0=["Fresa","Coco","Pumpkin Spice","Matcha","Lotus","Vainilla"];let FO=[...FO0];try{const c=JSON.parse(localStorage.getItem("aneaFoams")||"null");if(Array.isArray(c)&&c.length)FO=c}catch(e){}
+window.setFoams=l=>{FO=Array.isArray(l)&&l.length?l:[...FO0];try{localStorage.setItem("aneaFoams",JSON.stringify(FO))}catch(e){}};
 const sabOff=(v,o)=>[...o].some(k=>k.startsWith("s|")&&String(v).toLowerCase().includes(k.slice(2).toLowerCase()));
 const FS=[["Sencillo (sin toppings)",55,0],["2 toppings",65,2],["3 toppings",75,3]];
 const TP=["Nuez","Granola","Granola artesanal","Coco tostado","Coco rayado","Fresa","Durazno","Oreo","Lotus","Almendra","Compota de frutos rojos"];
@@ -406,6 +407,7 @@ onSnapshot(doc(db,"config","menu"),s=>{const j=s.exists()?s.data().json:null;
   if(j){if(j!==lastMenu){lastMenu=j;try{localStorage.setItem("aneaMenu",j)}catch(e){}try{window.setMenu(JSON.parse(j))}catch(e){}}}
   else if(lastMenu){lastMenu=null;try{localStorage.removeItem("aneaMenu")}catch(e){}window.setMenu(window.baseMenu())}},()=>{});
 onSnapshot(doc(db,"config","agotados"),s=>window.setOff&&window.setOff(s.exists()?(s.data().off||[]):[]),()=>{});
+onSnapshot(doc(db,"config","foams"),s=>window.setFoams&&window.setFoams(s.exists()?s.data().list:null),()=>{});
 onSnapshot(doc(db,"config","cierre"),s=>window.setCierre&&window.setCierre(s.exists()?s.data():null),()=>{});
 
 

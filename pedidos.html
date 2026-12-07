@@ -267,7 +267,18 @@ function renderTable(L,list){
 }
 const sabOff=(v,o)=>[...o].some(k=>k.startsWith("s|")&&String(v).toLowerCase().includes(k.slice(2).toLowerCase()));
 const sabList=()=>{const h=(typeof CARTA!=="undefined"?CARTA:[]).flatMap(g=>g.i).find(x=>x.n==="Helado suave");return((h&&h.v)||["Natural","Frutos rojos","Taro"]).filter(v=>!/combinado|\+/i.test(v))};
-const FO=["Fresa","Coco","Pumpkin Spice","Matcha","Lotus","Vainilla"];
+const FO0=["Fresa","Coco","Pumpkin Spice","Matcha","Lotus","Vainilla"];let FO=[...FO0],FED=null,unsubFo=null;
+// Sabores de cloud foam: se guardan aparte en config/foams (no tocan el menú)
+function startFoams(){if(unsubFo)unsubFo();unsubFo=onSnapshot(doc(db,"config","foams"),s=>{const l=s.exists()?s.data().list:null;FO=Array.isArray(l)&&l.length?l:[...FO0];if(!(tab==="P"&&FED)&&!typing())render()},e=>{})}
+function foamBox(){const b=box("☁️ Cloud foam (sabores)");const p=document.createElement("p");p.className="gmh";p.style.margin="0 0 10px";p.textContent="Estos sabores salen en todas las bebidas que llevan cloud foam (+$10). Cambiarlos aquí no modifica nada del menú.";b.append(p);
+  const list=FED||FO,dirty=!!FED,ed=()=>{if(!FED)FED=[...FO]};
+  list.forEach((f,k)=>{const r=document.createElement("div");r.className="pfs";r.style.marginBottom="8px";const a=mkf("Sabor "+(k+1),f,v=>{ed();FED[k]=v},{max:30});r.append(a,mkb("▲",()=>{ed();if(k>0){[FED[k-1],FED[k]]=[FED[k],FED[k-1]]}render()},"pb"),mkb("▼",()=>{ed();if(k<FED.length-1){[FED[k+1],FED[k]]=[FED[k],FED[k+1]]}render()},"pb"),mkb("✕",()=>{ed();FED.splice(k,1);render()},"csv"));b.append(r)});
+  const add=mkb("＋ Agregar sabor",()=>{ed();FED.push("");render();setTimeout(()=>{const i=b.querySelectorAll("input");i.length&&i[i.length-1].focus()},50)},"csv");b.append(add);
+  const bar=document.createElement("div");bar.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
+  const sv=mkb("Guardar cloud foams",async()=>{const l=(FED||FO).map(x=>String(x).trim()).filter(Boolean);const u=[...new Set(l.map(x=>x.toLowerCase()))];if(!l.length){alert("Deja al menos un sabor.");return}if(u.length!==l.length){alert("Hay sabores repetidos.");return}
+    try{await setDoc(doc(db,"config","foams"),{list:l,updatedAt:serverTimestamp()});FO=l;FED=null;alert("Guardado ✓ La página de clientes se actualiza sola.");render()}catch(e){alert("No se pudo guardar. "+errTxt(e))}},"");sv.disabled=!dirty;bar.append(sv);
+  if(dirty)bar.append(mkb("Descartar",()=>{FED=null;render()},"csv"));
+  bar.append(mkb("Volver a los originales",()=>{FED=[...FO0];render()},"csv"));b.append(bar);return b}
 const FS=[["Sencillo (sin toppings)",55,0],["2 toppings",65,2],["3 toppings",75,3]];
 const TP=["Nuez","Granola","Granola artesanal","Coco tostado","Coco rayado","Fresa","Durazno","Oreo","Lotus","Almendra","Compota de frutos rojos"];
 const F=[["16 oz",70],["Lata",80]],M2=[["16 oz",75],["Lata",85]],C=[["12 oz",55],["16 oz",65]];
@@ -678,7 +689,7 @@ function renderProductos(L){
       gb.append(r)});
     const ap=mkb("＋ Agregar producto a «"+g.c+"»",()=>{const x={n:"",d:"",p:0,b:g.c==="Snacks"||g.c==="Postres"?0:1,x:1};g.i.push(x);EDX=x;render()},"csv");ap.style.marginTop="14px";gb.append(ap);
     L.append(gb)});
-  const nb=box("");nb.querySelector("h3").remove();nb.append(mkb("＋ Nueva categoría",()=>{ED.push({c:"Nueva categoría",i:[]});render()},"csv"));L.append(nb);const sp=document.createElement("div");sp.style.height="120px";L.append(sp)}
+  const nb=box("");nb.querySelector("h3").remove();nb.append(mkb("＋ Nueva categoría",()=>{ED.push({c:"Nueva categoría",i:[]});render()},"csv"));L.append(nb);L.append(foamBox());const sp=document.createElement("div");sp.style.height="120px";L.append(sp)}
 function prodForm(x,g){
   const f=document.createElement("div");f.className="pf";
   const r1=document.createElement("div");r1.className="pfr";const nmf=mkf("Nombre",x.n,v=>x.n=v,{max:40}),dsf=mkf("Descripción (opcional)",x.d,v=>x.d=v,{max:80});r1.append(nmf);
@@ -754,7 +765,7 @@ onAuthStateChanged(auth,u=>{
     if(!owner&&(tab==="H"||tab==="S"||tab==="K"))tab="A";
     ["A","D","T","C","M","H","S","K","P"].forEach(j=>$("#t"+j).className=j===tab?"on":"");
     if(pendingCode){window.__cardHook=pendingCode;pendingCode="";setTimeout(()=>{tabs("T");openSale()},500)}
-    start();startStock();startMenu();startOff();startCierre();startOtros();startClientes();awake();$("#snd").hidden=!!ctx&&ctx.state==="running";render();
+    start();startStock();startMenu();startFoams();startOff();startCierre();startOtros();startClientes();awake();$("#snd").hidden=!!ctx&&ctx.state==="running";render();
   }else{if(unsub)unsub();if(unsub2)unsub2();unsub2=null;partA=[];partB=[];if(unsubS)unsubS();if(unsubO)unsubO();if(unsubC)unsubC();if(unsubX)unsubX();unsubX=null;otros=[];if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];hist=[];histOn=false;cardCache={};kSel=null;unsub=null;unsubS=null;unsubO=null;unsubC=null;orders=[];stock=[];off=new Set();cajaFondo=null}
 });
 $("#in").onclick=async()=>{
