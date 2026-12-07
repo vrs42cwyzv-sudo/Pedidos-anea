@@ -269,14 +269,15 @@ const sabOff=(v,o)=>[...o].some(k=>k.startsWith("s|")&&String(v).toLowerCase().i
 const sabList=()=>{const h=(typeof CARTA!=="undefined"?CARTA:[]).flatMap(g=>g.i).find(x=>x.n==="Helado suave");return((h&&h.v)||["Natural","Frutos rojos","Taro"]).filter(v=>!/combinado|\+/i.test(v))};
 const FO0=["Fresa","Coco","Pumpkin Spice","Matcha","Lotus","Vainilla"];let FO=[...FO0],FED=null,unsubFo=null;
 // Sabores de cloud foam: se guardan aparte en config/foams (no tocan el menú)
-function startFoams(){if(unsubFo)unsubFo();unsubFo=onSnapshot(doc(db,"config","foams"),s=>{const l=s.exists()?s.data().list:null;FO=Array.isArray(l)&&l.length?l:[...FO0];if(!(tab==="P"&&FED)&&!typing())render()},e=>{})}
+function setFO(l){const n=Array.isArray(l)&&l.length?l:[...FO0];if(n.join("|")===FO.join("|"))return false;FO=n;return true}
+function startFoams(){}
 function foamBox(){const b=box("☁️ Cloud foam (sabores)");const p=document.createElement("p");p.className="gmh";p.style.margin="0 0 10px";p.textContent="Estos sabores salen en todas las bebidas que llevan cloud foam (+$10). Cambiarlos aquí no modifica nada del menú.";b.append(p);
   const list=FED||FO,dirty=!!FED,ed=()=>{if(!FED)FED=[...FO]};
   list.forEach((f,k)=>{const r=document.createElement("div");r.className="pfs";r.style.marginBottom="8px";const a=mkf("Sabor "+(k+1),f,v=>{ed();FED[k]=v},{max:30});r.append(a,mkb("▲",()=>{ed();if(k>0){[FED[k-1],FED[k]]=[FED[k],FED[k-1]]}render()},"pb"),mkb("▼",()=>{ed();if(k<FED.length-1){[FED[k+1],FED[k]]=[FED[k],FED[k+1]]}render()},"pb"),mkb("✕",()=>{ed();FED.splice(k,1);render()},"csv"));b.append(r)});
   const add=mkb("＋ Agregar sabor",()=>{ed();FED.push("");render();setTimeout(()=>{const i=b.querySelectorAll("input");i.length&&i[i.length-1].focus()},50)},"csv");b.append(add);
   const bar=document.createElement("div");bar.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
   const sv=mkb("Guardar cloud foams",async()=>{const l=(FED||FO).map(x=>String(x).trim()).filter(Boolean);const u=[...new Set(l.map(x=>x.toLowerCase()))];if(!l.length){alert("Deja al menos un sabor.");return}if(u.length!==l.length){alert("Hay sabores repetidos.");return}
-    try{await setDoc(doc(db,"config","foams"),{list:l,updatedAt:serverTimestamp()});FO=l;FED=null;alert("Guardado ✓ La página de clientes se actualiza sola.");render()}catch(e){alert("No se pudo guardar. "+errTxt(e))}},"");sv.disabled=!dirty;bar.append(sv);
+    try{await setDoc(doc(db,"config","menu"),{foams:l},{merge:true});FO=l;FED=null;alert("Guardado ✓ La página de clientes se actualiza sola.");render()}catch(e){alert("No se pudo guardar. "+errTxt(e))}},"");sv.disabled=!dirty;bar.append(sv);
   if(dirty)bar.append(mkb("Descartar",()=>{FED=null;render()},"csv"));
   bar.append(mkb("Volver a los originales",()=>{FED=[...FO0];render()},"csv"));b.append(bar);return b}
 const FS=[["Sencillo (sin toppings)",55,0],["2 toppings",65,2],["3 toppings",75,3]];
@@ -312,7 +313,7 @@ const CARTA_BASE=[
 ];
 const prepC=a=>{const m=JSON.parse(JSON.stringify(a));m.forEach(g=>{g.i=g.i.filter(it=>!it.hid);g.i.forEach(it=>{const mn=Math.min(...(it.z?it.z.map(z=>z[1]):[it.p]));it.d=(it.d?it.d+" · ":"")+(it.z?"desde ":"")+money(mn)})});return m.filter(g=>g.i.length)};
 let MENU_RAW=JSON.parse(JSON.stringify(CARTA_BASE)),CARTA=prepC(MENU_RAW),ED=null,EDX=null,mnLast="",unsubMn=null;
-function startMenu(){if(unsubMn)unsubMn();unsubMn=onSnapshot(doc(db,"config","menu"),s=>{const j=s.exists()?s.data().json:"";if(j===mnLast)return;mnLast=j;try{MENU_RAW=j?JSON.parse(j):JSON.parse(JSON.stringify(CARTA_BASE))}catch(e){return}CARTA=prepC(MENU_RAW);if(!(tab==="P"&&ED)&&!typing())render()},e=>{})}
+function startMenu(){if(unsubMn)unsubMn();unsubMn=onSnapshot(doc(db,"config","menu"),s=>{const ch=setFO(s.exists()?s.data().foams:null);const j=s.exists()?(s.data().json||""):"";if(j===mnLast){if(ch&&!(tab==="P"&&(ED||FED))&&!typing())render();return}mnLast=j;try{MENU_RAW=j?JSON.parse(j):JSON.parse(JSON.stringify(CARTA_BASE))}catch(e){return}CARTA=prepC(MENU_RAW);if(!(tab==="P"&&ED)&&!typing())render()},e=>{})}
 
 const cups=o=>{let v=0,l=0;(o.items||[]).forEach(i=>{const t=i.opt||"";if(/lata/i.test(t))l+=i.q;else if(/oz/i.test(t))v+=i.q});return [v,l]};
 const sumCups=list=>list.reduce((s,o)=>{const c=cups(o);return [s[0]+c[0],s[1]+c[1]]},[0,0]);
@@ -721,7 +722,7 @@ function checkMenu(){const seen=new Set();for(const g of ED){const gn=(g.c||"").
     if(x.z){if(!x.z.length)return"«"+n+"» no tiene tamaños.";for(const z of x.z){if(!String(z[0]||"").trim())return"Falta el nombre de un tamaño en «"+n+"».";if(!(z[1]>0))return"Pon un precio mayor a 0 en «"+n+"».";}}else if(!(x.p>0))return"Pon un precio mayor a 0 en «"+n+"»."}}return""}
 async function saveMenu(){ED.forEach(g=>{g.c=g.c.trim();g.i.forEach(x=>{if(x.v)x.v=x.v.map(q=>String(q).trim()).filter(Boolean);x.n=x.n.trim();x.d=(x.d||"").trim();if(!x.d)delete x.d})});const e=checkMenu();if(e){alert(e);render();return}
   const j=JSON.stringify(ED);if(j.length>70000){alert("El menú es demasiado grande.");return}
-  try{await setDoc(doc(db,"config","menu"),{json:j,updatedAt:serverTimestamp()});MENU_RAW=JSON.parse(j);mnLast=j;CARTA=prepC(MENU_RAW);ED=null;EDX=null;alert("Guardado ✓ La página de clientes se actualiza sola.");render()}catch(e){alert("No se pudo guardar. "+errTxt(e))}}
+  try{await setDoc(doc(db,"config","menu"),{json:j,updatedAt:serverTimestamp()},{merge:true});MENU_RAW=JSON.parse(j);mnLast=j;CARTA=prepC(MENU_RAW);ED=null;EDX=null;alert("Guardado ✓ La página de clientes se actualiza sola.");render()}catch(e){alert("No se pudo guardar. "+errTxt(e))}}
 function renderClientas(L){
   if(kSel){const c=clientes.find(x=>x.id===kSel);if(c){renderClienta(L,c);return}kSel=null}
   const p=box("Historial de clientas");const h=document.createElement("p");h.style.cssText="margin:0 0 8px;color:var(--muted)";h.textContent="Por día: toca un día para ver quién, a qué hora y cuántos sellos. Rojo = más sellos que bebidas. Amarillo = sellos quitados.";p.append(h);L.append(p);
