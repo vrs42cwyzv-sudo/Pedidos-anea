@@ -252,7 +252,7 @@ MENU.forEach(g=>{
   });
 });
 applyOff();if(window.cjPaint)window.cjPaint()}
-window.setMenu=a=>{MENU=prep(a);buildMenu()};window.baseMenu=()=>MENU_BASE;
+window.setMenu=a=>{const g=(a||[]).find(z=>z&&z.c==="__foams");window.setFoams&&window.setFoams(g&&Array.isArray(g.f)?g.f:null);MENU=prep((a||[]).filter(z=>!(z&&z.c==="__foams")));buildMenu()};window.baseMenu=()=>MENU_BASE;
 buildMenu();
 
 function openCfg(it,key){
@@ -404,7 +404,6 @@ import {initializeFirestore,collection,addDoc,serverTimestamp,doc,onSnapshot,set
 window.__fbOk=1;
 const app=initializeApp({apiKey:"AIzaSyC06tHtumXz4YOimZHMMv7CLaE9bJD5Xh8",authDomain:"anea-pedidos.firebaseapp.com",projectId:"anea-pedidos",appId:"1:940121031481:web:78b3989fd086354de35ee8"},"cliente"),db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true}),auth=getAuth(app);
 let lastMenu=null;try{lastMenu=localStorage.getItem("aneaMenu")}catch(e){}
-onSnapshot(doc(db,"config","foams"),s=>window.setFoams&&window.setFoams(s.exists()?s.data().list:null),()=>{});
 onSnapshot(doc(db,"config","menu"),s=>{const j=s.exists()?(s.data().json||null):null;
   if(j){if(j!==lastMenu){lastMenu=j;try{localStorage.setItem("aneaMenu",j)}catch(e){}try{window.setMenu(JSON.parse(j))}catch(e){}}}
   else if(lastMenu){lastMenu=null;try{localStorage.removeItem("aneaMenu")}catch(e){}window.setMenu(window.baseMenu())}},()=>{});
