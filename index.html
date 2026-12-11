@@ -90,7 +90,8 @@ a.go[hidden]{display:none}
 .tabs>button.on{color:var(--ink)}.tabs>button.on .ic{background:var(--pink-d)}
 .tabs .acc.on .ic{background:var(--rose);color:#fff}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-#adlg{width:min(90vw,350px);border-radius:24px;box-shadow:0 18px 50px #3d2a4766;overflow:hidden}
+#adlg{width:min(90vw,350px);border-radius:24px;box-shadow:0 18px 50px #3d2a4766;overflow-x:hidden;overflow-y:auto;max-height:88vh;max-height:88dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.a2o:focus:not(:focus-visible){outline:0}.a2o{white-space:nowrap;border:1.5px solid #e2b9c3;background:#fff;color:#8a5565;border-radius:99px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
 #adlg .box{max-width:none;position:relative;padding:0}
 #a1{padding:0 22px 22px;text-align:center}
 #a1 .ah{margin:0 -22px 16px;padding:26px 22px 18px;background:linear-gradient(160deg,#f6d9de,#ecc3cc);text-align:center}
@@ -350,7 +351,7 @@ $("#new").onclick=()=>{cart=[];upd();$("#note").value="";$("#dlg").close();windo
   <p class="aerr" id="aerr" role="alert"></p>
   <button class="go" id="al">Entrar a mi tarjeta</button><button class="link" id="ac">Seguir sin tarjeta</button></div>
  <div id="a2" hidden>
-  <div class="a2h"><b>Mi cuenta</b><button type="button" id="a2x" aria-label="Cerrar">✕</button></div>
+  <div class="a2h"><b>Mi cuenta</b><div style="display:flex;gap:8px;align-items:center"><button type="button" class="a2o" id="a2o">↩ Salir</button><button type="button" id="a2x" aria-label="Cerrar" autofocus>✕</button></div></div>
   <div class="lc"><div class="lt"><img id="lcl" alt="Anea"><span>TARJETA DE LEALTAD</span></div>
    <h3 id="hi"></h3><p class="ls">Junta 9 sellos y la bebida 10 va por la casa</p>
    <div class="sg" id="sg"></div>
@@ -403,7 +404,8 @@ import {initializeFirestore,collection,addDoc,serverTimestamp,doc,onSnapshot,set
 window.__fbOk=1;
 const app=initializeApp({apiKey:"AIzaSyC06tHtumXz4YOimZHMMv7CLaE9bJD5Xh8",authDomain:"anea-pedidos.firebaseapp.com",projectId:"anea-pedidos",appId:"1:940121031481:web:78b3989fd086354de35ee8"},"cliente"),db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true}),auth=getAuth(app);
 let lastMenu=null;try{lastMenu=localStorage.getItem("aneaMenu")}catch(e){}
-onSnapshot(doc(db,"config","menu"),s=>{window.setFoams&&window.setFoams(s.exists()?s.data().foams:null);const j=s.exists()?(s.data().json||null):null;
+onSnapshot(doc(db,"config","foams"),s=>window.setFoams&&window.setFoams(s.exists()?s.data().list:null),()=>{});
+onSnapshot(doc(db,"config","menu"),s=>{const j=s.exists()?(s.data().json||null):null;
   if(j){if(j!==lastMenu){lastMenu=j;try{localStorage.setItem("aneaMenu",j)}catch(e){}try{window.setMenu(JSON.parse(j))}catch(e){}}}
   else if(lastMenu){lastMenu=null;try{localStorage.removeItem("aneaMenu")}catch(e){}window.setMenu(window.baseMenu())}},()=>{});
 onSnapshot(doc(db,"config","agotados"),s=>window.setOff&&window.setOff(s.exists()?(s.data().off||[]):[]),()=>{});
@@ -452,6 +454,7 @@ $q("#al").onclick=async()=>{const d=$q("#ap").value.replace(/\D/g,"").slice(-10)
   tel0=d;try{localStorage.setItem(TEL,d)}catch(e){}subCard(d)}
  catch(e){aerr("No se pudo entrar a tu tarjeta. Revisa tu internet e intenta de nuevo.")}
  b.disabled=false;b.textContent="Entrar a mi tarjeta"};
+$q("#a2o").onclick=()=>$q("#ax").click();
 $q("#ax").onclick=async()=>{tel0=null;try{localStorage.removeItem(TEL);localStorage.removeItem(CK)}catch(e){}await signOut(auth);$q("#adlg").close()};
 $q("#qf").onclick=()=>{$q("#qbig").innerHTML=aneaQRsvg(QRU(cli.code),340);$q("#qcode").textContent=cli.code;$q("#qdlg").showModal()};$q("#qx").onclick=()=>$q("#qdlg").close();
 $q("#qd").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([aneaQRsvg(QRU(cli.code),600)],{type:"image/svg+xml"}));a.download="mi-tarjeta-anea.svg";a.click()};
