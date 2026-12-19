@@ -94,13 +94,22 @@ a.wa{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:999px;
 .scv{width:100%;max-height:260px;border-radius:12px;margin-top:8px;background:#000;object-fit:cover}.sce{margin:6px 0;color:#a33}.lk{border:0;background:none;color:var(--muted);text-decoration:underline;padding:6px}
 .kfl{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:8px}.dy{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:6px}.dy summary{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;padding:10px;font-weight:700;font-size:.9rem;cursor:pointer}.dy ul{margin:0;padding:0 10px 8px;list-style:none;font-size:.85rem}.dy li{padding:6px 0;border-top:1px solid #eee}.dy .bd,.dy li.bd{color:#c0392b;font-weight:700}.dy li.rmv{background:#fff3d4;color:#8a5a00;font-weight:700;padding:6px}.wh{color:var(--muted);font-weight:400}.gr{color:#2f7d3b;font-weight:800}.gr2{grid-column:1/-1;color:#2f7d3b;background:#e8f6e9;border-radius:8px;padding:3px 8px;font-size:.82rem}.rmv2{grid-column:1/-1;color:#8a5a00;background:#fff3d4;border-radius:8px;padding:3px 8px;font-size:.82rem}
 .kc{cursor:pointer}.kc:hover{background:#f6e6e9}.kpk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.kpk button,.kpk span{aspect-ratio:1;border-radius:50%;border:2px dashed var(--rose);background:#fff;color:var(--rose);font:700 1.1rem system-ui;padding:0;display:flex;align-items:center;justify-content:center}.kpk .f{background:var(--rose);color:#fff;border-style:solid}.kpk .nw{border:3px solid #5fa86a;color:#3f8a4a}.kpk .rm{background:#fdeaea;border:3px solid #c0392b;color:#c0392b}.kpk .g{border-color:#b8861b}
+.arbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.arbc{background:#fff;border-radius:16px;padding:8px;box-shadow:0 2px 8px #0000000f;display:flex;flex-direction:column;gap:3px}
+.arbc svg{width:100%;height:auto;border-radius:12px;display:block}
+.arbc .an{font-weight:800;font-size:.95rem;margin-top:4px;overflow-wrap:anywhere}
+.arbc .aw{font-size:.85rem;color:var(--ink);overflow-wrap:anywhere}
+.arbc .am{font-size:.8rem;color:var(--muted)}
+.arbc .ad{margin-top:6px;border:1.5px solid #e7a0a8;background:#fff;color:#a3262d;border-radius:10px;font:600 .8rem system-ui;padding:8px;min-height:38px;cursor:pointer}
+.arbc .ad.ok{background:#a3262d;color:#fff}
+.arbt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.arbt input{flex:1;min-width:180px}
 </style></head><body>
 <section id="login"><h1>Anea</h1><p>Pedidos</p>
 <label>Correo<input id="em" type="email" autocomplete="username"></label>
 <label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label>
 <p id="lerr" role="alert"></p><button id="in">Entrar</button></section>
 <section id="app" hidden>
-<header><b>Pedidos</b><span id="rol"></span><span id="cnt"></span><nav><button id="tA" class="on">Activos</button><button id="tD">Entregados</button><button id="tT">Tienda</button><button id="tC">Corte</button><button id="tM">Agotados</button><button id="tH" hidden>Historial</button><button id="tS" hidden>Stock</button><button id="tK" hidden>Clientas</button><button id="tP" hidden>Productos</button><button id="out">Salir</button></nav></header>
+<header><b>Pedidos</b><span id="rol"></span><span id="cnt"></span><nav><button id="tA" class="on">Activos</button><button id="tD">Entregados</button><button id="tT">Tienda</button><button id="tC">Corte</button><button id="tM">Agotados</button><button id="tH" hidden>Historial</button><button id="tS" hidden>Stock</button><button id="tK" hidden>Clientas</button><button id="tR" hidden>Arbolitos</button><button id="tP" hidden>Productos</button><button id="out">Salir</button></nav></header>
 <button id="snd">🔔 Toca aquí para activar el sonido</button>
 <div id="list"></div>
 <button id="fabT">＋ Venta en tienda</button></section>
@@ -613,13 +622,14 @@ function render(){
   $("#cnt").textContent=act.length?`${act.length} por atender`:"";
   $("#rol").textContent=owner?"Patrón":"Empleado";
   $("#tM").textContent=off.size?`Agotados (${off.size})`:"Agotados";
-  $("#tH").hidden=!owner;$("#tS").hidden=!owner;$("#tK").hidden=!owner;$("#tP").hidden=!owner;
+  $("#tH").hidden=!owner;$("#tS").hidden=!owner;$("#tK").hidden=!owner;$("#tR").hidden=!owner;$("#tP").hidden=!owner;
   const L=$("#list");L.innerHTML="";
   if(tab==="T"){renderTienda(L,hoy.filter(o=>o.origen==="tienda"),hoy);return}
   if(tab==="C"){renderCorte(L,hoy,cash);return}
   if(tab==="M"){renderMenu(L);return}
   if(tab==="S"&&owner){renderStock(L);return}
   if(tab==="K"&&owner){renderClientas(L);return}
+  if(tab==="R"&&owner){renderArbolitos(L);return}
   if(tab==="P"&&owner){renderProductos(L);return}
   if(tab==="H"&&owner){if(!hist.length&&per!=="1"){loadHist();const w=document.createElement("p");w.className="empty";w.textContent=histOn?"Cargando historial…":"No se pudo cargar el historial (sin internet o límite de Firebase). Intenta más tarde.";L.append(w)}const per_=orders.filter(inPer);renderStats(L,per_);if(per==="1")renderCorte(L,per_,cash);renderTable(L,per_);return}
   const arr=tab==="D"?done:act;
@@ -627,8 +637,8 @@ function render(){
   segCards(L,arr,tab!=="D",tab!=="D"?" por atender":"");
 }
 function loadHist(){if(histOn||!owner)return;histOn=true;getDocs(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(1000))).then(s=>{hist=s.docs.map(d=>({id:d.id,...d.data()}));const ids=new Set([...partA,...partB].map(o=>o.id));orders=[...partA,...partB,...hist.filter(o=>!ids.has(o.id))].sort((a,b)=>ms(b)-ms(a));if(!typing())render()}).catch(e=>{histOn=false;hist=[]})}
-function tabs(k){tab=k;if(k==="K"&&owner&&!unsubK)startClientes();if(k==="H")loadHist();["A","D","T","C","M","H","S","K","P"].forEach(j=>$("#t"+j).className=j===k?"on":"");render()}
-["A","D","T","C","M","H","S","K","P"].forEach(k=>$("#t"+k).onclick=()=>tabs(k));
+function tabs(k){tab=k;if(k==="K"&&owner&&!unsubK)startClientes();if(k==="H")loadHist();if(k==="R"&&owner)loadArb();["A","D","T","C","M","H","S","K","R","P"].forEach(j=>$("#t"+j).className=j===k?"on":"");render()}
+["A","D","T","C","M","H","S","K","R","P"].forEach(k=>$("#t"+k).onclick=()=>tabs(k));
 function start(){
   if(unsub)unsub();if(unsub2)unsub2();unsub2=null;first=true;f2=true;partA=[];partB=[];qDay=today();startCaja();
   const c=collection(db,"orders"),err=e=>{$("#list").textContent="No se pudieron leer los pedidos ("+e.code+")"};
@@ -647,6 +657,95 @@ function startCierre(){if(unsubCi)unsubCi();unsubCi=onSnapshot(doc(db,"config","
 function startOff(){if(unsubO)unsubO();unsubO=onSnapshot(doc(db,"config","agotados"),s=>{off=new Set(s.exists()?(s.data().off||[]):[]);if(tab!=="S"&&!typing())render()},e=>{})}
 function startOtros(){if(unsubX)unsubX();unsubX=onSnapshot(doc(db,"config","otros"),s=>{otros=s.exists()?(s.data().items||[]).filter(o=>o&&o.n&&o.p>0):[]},e=>{})}
 async function saveOtros(list){await setDoc(doc(db,"config","otros"),{items:list.slice(-60),updatedAt:serverTimestamp()},{merge:true})}
+
+/* ===== Arbolitos (solo patrón) ===== */
+const TREES={pino:{n:"Pino",c:["#2f7d4f","#3a9460","#4aa36d"]},rosa:{n:"Rosa Anea",c:["#d88a9c","#e3a6b3","#efc3cc"]},nevado:{n:"Nevado",c:["#3f8a63","#5aa57d","#ffffff"]},dorado:{n:"Dorado",c:["#c99a3a","#e0b65a","#f1d48b"]}};
+const PALS={anea:{n:"Anea",c:["#e58fa6","#b47a87","#fbf8f3","#e8b04f"]},clasica:{n:"Clásica",c:["#c0392b","#e8b04f","#ffffff","#2f7d4f"]},pastel:{n:"Pastel",c:["#a7d8f0","#f7c6d9","#fff1a8","#c8b6ff"]},hielo:{n:"Hielo",c:["#bfe3ff","#ffffff","#8fc5ee","#d6e9f8"]}};
+const SHAPES={bola:"Esferas",estrella:"Estrellitas",corazon:"Corazones",taza:"Tacitas ☕"};
+const LIGHTS={calidas:"Cálidas",colores:"De colores",ninguna:"Sin luces"};
+const BGS={rosa:{n:"Nieve rosa",a:"#f6dfe4",b:"#fbeef1",s:"#fff"},noche:{n:"Noche",a:"#16213e",b:"#2a3a66",s:"#e9eef9"},crema:{n:"Crema",a:"#fbf3e6",b:"#fffaf2",s:"#fff"}};
+const WRAP=["#c0392b","#2f7d4f","#e58fa6","#e8b04f","#7cc8ff","#8134af","#fbf8f3"];
+const SLOTS=[[150,102],[128,134],[172,136],[150,162],[116,190],[184,188],[104,248],[196,246],[128,272],[174,274]];
+
+function orn(shape,x,y,c,k){
+  if(shape==="estrella"){const p=[];for(let i=0;i<10;i++){const r=i%2?5:11,a=Math.PI/5*i-Math.PI/2;p.push((x+r*Math.cos(a)).toFixed(1)+","+(y+3+r*Math.sin(a)).toFixed(1))}return `<line x1="${x}" y1="${y-10}" x2="${x}" y2="${y-7}" stroke="#d9b45a" stroke-width="1.5"/><polygon points="${p.join(" ")}" fill="${c}" stroke="#0002" stroke-width="1"/>`}
+  if(shape==="corazon")return `<line x1="${x}" y1="${y-11}" x2="${x}" y2="${y-6}" stroke="#d9b45a" stroke-width="1.5"/><path d="M${x} ${y+11}C${x-14} ${y+1} ${x-12} ${y-9} ${x-5} ${y-8}c3 0 5 3 5 5 0-2 2-5 5-5 7-1 9 9-5 19z" fill="${c}" stroke="#0002"/><circle cx="${x-5}" cy="${y-3}" r="2" fill="#fff" opacity=".6"/>`;
+  if(shape==="taza")return `<line x1="${x}" y1="${y-12}" x2="${x}" y2="${y-8}" stroke="#d9b45a" stroke-width="1.5"/><path d="M${x-9} ${y-8}h18l-2 15h-14z" fill="${c}" stroke="#0003"/><path d="M${x+9} ${y-4}c6 0 6 7 0 7" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M${x-8} ${y-3}h16" stroke="#fff" stroke-width="2" opacity=".7"/>`;
+  return `<rect x="${x-3}" y="${y-13}" width="6" height="4" rx="1" fill="#d9b45a"/><circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#0002"/><ellipse cx="${x-3.5}" cy="${y-3.5}" rx="2.6" ry="3.6" fill="#fff" opacity=".55"/><path d="M${x-10} ${y}q10 5 20 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6"/>`;
+}
+function giftSvg(x,w,h,c){const rib=c==="#fbf8f3"?"#c0392b":"#fbf8f3";return `<g><rect x="${x}" y="${330-h}" width="${w}" height="${h}" rx="3" fill="${c}" stroke="#0002"/><rect x="${x-2}" y="${330-h}" width="${w+4}" height="8" rx="2" fill="${c}" stroke="#0002"/><rect x="${x+w/2-3}" y="${330-h}" width="6" height="${h}" fill="${rib}"/><path d="M${x+w/2} ${330-h}c-10-12-18-4-8 0M${x+w/2} ${330-h}c10-12 18-4 8 0" stroke="${rib}" stroke-width="3" fill="none"/></g>`}
+let LOGO="";
+const XD=(()=>{const d=new Date();if(d.getMonth()!==11||d.getDate()>24)return -1;return 25-d.getDate()})();
+function treeSvg(s,opt={}){
+  const T=TREES[s.tree].c,P=PALS[s.pal].c,B=BGS[s.bg],n=Math.min(10,s.n),lit=n>=10,id=opt.id||"m";
+  let o=`<svg viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${(s.name||"Arbolito").replace(/[<&"]/g,"")} con ${n} de 10 esferas">`;
+  o+=`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.a}"/><stop offset="1" stop-color="${B.b}"/></linearGradient><radialGradient id="gl${id}"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#ffd76b" stop-opacity="0"/></radialGradient></defs>`;
+  o+=`<rect width="300" height="360" fill="url(#bg${id})"/>`;
+  // nieve de fondo
+  for(let i=0;i<26;i++){const x=(i*73)%300,y=(i*47)%300,r=1+(i%3);o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${B.s}" opacity=".7"/>`}
+  if(s.bg==="noche")o+=`<circle cx="250" cy="44" r="16" fill="#fff7dd"/><circle cx="257" cy="40" r="14" fill="${B.a}"/>`;
+  o+=`<path d="M0 325c60-12 120-10 150-6s100 8 150-2v43H0z" fill="${B.s}"/>`;
+  // árbol
+  o+=`<rect x="140" y="286" width="20" height="26" rx="3" fill="#8a5a3c"/>`;
+  const tier=(y,w,h,c,d)=>{const N=Math.max(4,Math.round(2*w/26)),sx=2*w/N;let p=`M150 ${y}L${150+w} ${y+h}`;for(let i=0;i<N;i++)p+=`q${(-sx/2).toFixed(1)} 9 ${(-sx).toFixed(1)} 0`;p+="Z";
+    let sh=`M150 ${y}L${150-w} ${y+h}`;for(let i=0;i<Math.ceil(N/2);i++)sh+=`q${(sx/2).toFixed(1)} 9 ${sx.toFixed(1)} 0`;sh+=`L150 ${y+h}Z`;
+    return `<path d="${p}" fill="${c}"/><path d="${sh}" fill="${d}" opacity=".35"/><path d="M150 ${y+4}L${150-w*.55} ${y+h*.55}" stroke="#fff" stroke-width="2" opacity=".18" stroke-linecap="round"/>`};
+  const dk=s.tree==="dorado"?"#9c7424":s.tree==="rosa"?"#b56a7c":"#1f5a37";
+  o+=tier(186,92,104,T[0],dk)+tier(132,74,86,T[1],dk)+tier(70,54,76,T[0],dk);
+  if(s.tree==="nevado")o+=`<path d="M62 288q22 7 44 0t44 0 44 0 44 0M80 216q18 7 35 0t35 0 35 0 35 0M100 144q12 6 25 0t25 0 25 0 25 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".95"/>`;
+  // guirnalda de luces
+  if(s.lights!=="ninguna"){const LC=s.lights==="calidas"?["#ffd76b","#ffe9a8","#ffc46b"]:["#ff6b6b","#ffd36b","#6bd6ff","#9dff8a","#ff9ecb"];
+    const paths=[[114,120,186,126],[104,186,198,192],[94,250,206,256]];let k=0;
+    paths.forEach(([x1,y1,x2,y2])=>{o+=`<path d="M${x1} ${y1}Q150 ${y1+26} ${x2} ${y2}" stroke="#5b4a3f" stroke-width="1" fill="none" opacity=".5"/>`;
+      for(let t=0;t<=1.001;t+=.2){const x=(1-t)*(1-t)*x1+2*(1-t)*t*150+t*t*x2,y=(1-t)*(1-t)*y1+2*(1-t)*t*(y1+26)+t*t*y2;o+=`<circle class="tw" cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" r="3.2" fill="${LC[k++%LC.length]}"/>`}})}
+  // esferas: sellos
+  SLOTS.forEach(([x,y],i)=>{if(i<n)o+=`<g class="${opt.anim&&i===n-1?"pop":""}" style="transform-origin:${x}px ${y}px">${orn(s.shape,x,y,P[i%P.length],i)}</g>`;else if(!opt.share)o+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3" opacity=".8"/>`});
+  // logo de Anea en el árbol
+  o+=`<g><line x1="150" y1="178" x2="150" y2="186" stroke="#d9b45a" stroke-width="1.6"/><circle cx="150" cy="208" r="23" fill="#fbf8f3" stroke="#e3c6cb" stroke-width="3"/><circle cx="150" cy="208" r="19" fill="none" stroke="#d9b45a" stroke-width="1" stroke-dasharray="2 3"/>${LOGO?`<image href="${LOGO}" x="130" y="198" width="40" height="20" preserveAspectRatio="xMidYMid meet"/>`:`<text x="150" y="212" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#d88a9c">Anea</text>`}</g>`;
+  // regalos enfrente del tronco
+  {const k=s.gifts.length,gw=[44,32,40,30],gh=[34,26,30,24],xs=k===1?[128]:k===2?[106,152]:k===3?[90,132,176]:[74,112,152,192];
+   s.gifts.forEach((g,i)=>{o+=giftSvg(xs[i]+(gw[0]-gw[i%4])/2,gw[i%4],gh[i%4],WRAP[g%WRAP.length])})}
+  // estrella
+  const sp=[];for(let i=0;i<10;i++){const r=i%2?9:22,a=Math.PI/5*i-Math.PI/2;sp.push((150+r*Math.cos(a)).toFixed(1)+","+(58+r*Math.sin(a)).toFixed(1))}
+  if(lit)o+=`<circle cx="150" cy="58" r="48" fill="url(#gl${id})"/>`;
+  o+=`<polygon class="${lit?"starOn":""}" points="${sp.join(" ")}" fill="${lit?"#ffd76b":"#efe6d6"}" stroke="${lit?"#e0a43a":"#cdbfa8"}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(lit)o+=`<g stroke="#ffd76b" stroke-width="2.5" stroke-linecap="round" opacity=".9"><path d="M150 22v-10M116 40l-8-6M184 40l8-6M110 66h-10M190 66h10"/></g>`;
+  // letrero
+  if(!opt.mini){const nm=(s.name||"Mi arbolito").replace(/[<&]/g,"");o+=`<g><rect x="70" y="334" width="160" height="22" rx="11" fill="#fff" opacity=".92"/><text x="150" y="349" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="11" fill="#7a3a4b">${nm}</text></g>`}
+  return o+"</svg>";
+}
+
+let arbs=null,arbQ="",arbBusy=false;const arbWho={};
+async function loadArb(force){if(arbBusy||(arbs&&!force))return;arbBusy=true;
+  try{const s=await getDocs(query(collection(db,"arbolitos"),orderBy("t","desc"),limit(300)));arbs=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(tab==="R")render();
+    const need=arbs.map(a=>a.id).filter(id=>!(id in arbWho));
+    for(let i=0;i<need.length;i+=20){await Promise.all(need.slice(i,i+20).map(async id=>{const c=(clientes||[]).find(c=>c.id===id||c.phone===id);if(c){arbWho[id]=c;return}try{const g=await getDoc(doc(db,"clientes",id));if(g.exists()){arbWho[id]={id,...g.data()};return}const q2=await getDocs(query(collection(db,"clientes"),where("phone","==",id),limit(1)));arbWho[id]=q2.empty?null:{id:q2.docs[0].id,...q2.docs[0].data()}}catch(e){arbWho[id]=null}}));if(tab==="R"&&!typing())render()}}
+  catch(e){arbs=arbs||[];arbs.err=errTxt(e);if(tab==="R")render()}
+  arbBusy=false}
+function renderArbolitos(L){const P=box("🎄 Arbolitos de las clientas");
+  if(!arbs){const w=document.createElement("p");w.className="empty";w.textContent="Cargando arbolitos…";P.append(w);L.append(P);loadArb();return}
+  if(arbs.err){const w=document.createElement("p");w.className="empty";w.textContent="No se pudieron cargar los arbolitos. "+arbs.err;P.append(w)}
+  const tb=document.createElement("div");tb.className="arbt";const f=document.createElement("input");f.placeholder="Buscar por nombre o teléfono";f.value=arbQ;
+  const rf=document.createElement("button");rf.className="csv";rf.textContent="↻ Actualizar";rf.onclick=()=>loadArb(true);tb.append(f,rf);P.append(tb);
+  const sm=document.createElement("p");sm.className="nt";P.append(sm);
+  const g=document.createElement("div");g.className="arbg";P.append(g);
+  const valid=a=>TREES[a.tree]&&PALS[a.pal]&&SHAPES[a.shape]&&LIGHTS[a.lights]&&BGS[a.bg]&&Array.isArray(a.gifts);
+  const draw=()=>{g.innerHTML="";const q=arbQ.trim().toLowerCase();
+    const L2=arbs.filter(valid).filter(a=>{if(!q)return true;const w=arbWho[a.id];return (a.name||"").toLowerCase().includes(q)||a.id.includes(q.replace(/\D/g,"")||"~")||(w&&(w.name||"").toLowerCase().includes(q))});
+    const full=arbs.filter(a=>(a.n||0)>=10).length;sm.textContent=`${arbs.length} ${arbs.length===1?"arbolito":"arbolitos"} · ${full} con la estrella prendida · ❤️ ${arbs.reduce((s,a)=>s+(a.h||0),0)} corazones`;
+    L2.forEach((a,i)=>{const c=document.createElement("div");c.className="arbc";const w=arbWho[a.id];
+      c.innerHTML=treeSvg({...a,n:Math.min(10,a.n||0)},{mini:true,id:"pa"+i});
+      const nm=document.createElement("div");nm.className="an";nm.textContent=a.name||"Arbolito";
+      const who=document.createElement("div");who.className="aw";who.textContent=w===undefined?"Buscando clienta…":w?"👤 "+(w.name||"Sin nombre"):"👤 (sin tarjeta)";
+      const ph=document.createElement("div");ph.className="am";ph.textContent="📞 "+a.id+(w?` · tarjeta ${w.n||0}/10`:"");
+      const mt=document.createElement("div");mt.className="am";const dt=a.t&&a.t.toDate?a.t.toDate().toLocaleDateString("es-MX",{day:"numeric",month:"short"}):"";mt.textContent=`🎄 ${Math.min(10,a.n||0)}/10 esferas · ❤️ ${a.h||0}`+(dt?` · ${dt}`:"");
+      const del=document.createElement("button");del.type="button";del.className="ad";let arm=false;const lb=()=>del.textContent=arm?"✓ Toca otra vez para quitarlo":"🗑 Quitar de la comunidad";lb();
+      del.onclick=async()=>{if(!arm){arm=true;del.classList.add("ok");lb();setTimeout(()=>{if(arm&&del.isConnected){arm=false;del.classList.remove("ok");lb()}},5000);return}
+        del.disabled=true;try{await deleteDoc(doc(db,"arbolitos",a.id));arbs=arbs.filter(z=>z.id!==a.id);render()}catch(e){alert("No se pudo quitar. "+errTxt(e));del.disabled=false}};
+      c.append(nm,who,ph,mt,del);g.append(c)});
+    if(!L2.length){const e=document.createElement("p");e.className="empty";e.textContent=arbs.length?"Ninguno coincide con la búsqueda.":"Todavía nadie ha guardado su arbolito.";g.append(e)}};
+  f.oninput=()=>{arbQ=f.value;draw()};draw();L.append(P)}
 function startClientes(){if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];if(!owner||tab!=="K")return;
   unsubK=onSnapshot(query(collection(db,"clientes"),orderBy("name"),limit(1000)),s=>{clientes=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="K"&&!typing())render()},e=>{});
   unsubL=onSnapshot(query(collection(db,"sellos"),orderBy("t","desc"),limit(1500)),s=>{sellos=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="K"&&!typing())render()},e=>{})}
@@ -765,8 +864,8 @@ onAuthStateChanged(auth,u=>{
   $("#login").hidden=!!u;$("#app").hidden=!u;
   if(u){
     owner=(u.email||"").toLowerCase()===OWNER.toLowerCase();
-    if(!owner&&(tab==="H"||tab==="S"||tab==="K"))tab="A";
-    ["A","D","T","C","M","H","S","K","P"].forEach(j=>$("#t"+j).className=j===tab?"on":"");
+    if(!owner&&(tab==="H"||tab==="S"||tab==="K"||tab==="R"))tab="A";
+    ["A","D","T","C","M","H","S","K","R","P"].forEach(j=>$("#t"+j).className=j===tab?"on":"");
     if(pendingCode){window.__cardHook=pendingCode;pendingCode="";setTimeout(()=>{tabs("T");openSale()},500)}
     start();startStock();startMenu();startFoams();startOff();startCierre();startOtros();startClientes();awake();$("#snd").hidden=!!ctx&&ctx.state==="running";render();
   }else{if(unsub)unsub();if(unsub2)unsub2();unsub2=null;partA=[];partB=[];if(unsubS)unsubS();if(unsubO)unsubO();if(unsubC)unsubC();if(unsubX)unsubX();unsubX=null;otros=[];if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];hist=[];histOn=false;cardCache={};kSel=null;unsub=null;unsubS=null;unsubO=null;unsubC=null;orders=[];stock=[];off=new Set();cajaFondo=null}
