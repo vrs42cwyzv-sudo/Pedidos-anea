@@ -651,6 +651,19 @@ const s=document.querySelector("#send");if(s)s.addEventListener("click",()=>X.bu
 #arb .login{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:inset 0 0 0 2px #e3c6cb}
 #arb .login p{margin:0;font-size:14px;flex:1}
 #arb .login button{border:0;border-radius:99px;background:#b47a87;color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 14px;min-height:44px;white-space:nowrap}
+#arb .chd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#arb .chd h2{margin:0}
+#arb #commAll{border:0;background:#fbeef1;color:#b47a87;font:inherit;font-weight:700;font-size:14px;border-radius:99px;padding:8px 12px;min-height:40px;white-space:nowrap;cursor:pointer}
+#arb .comm.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;padding:2px 0 6px}
+#arb .comm.grid .mini{width:auto;padding:6px;border-radius:14px}
+#arb .comm.grid .mini b{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+#arb .comm.grid .mini small{font-size:10px;display:block}
+#arb .comm.grid .heart{font-size:12px;padding:4px 8px;min-height:32px}
+#arb .gate{background:#fff;border-radius:22px;padding:22px 18px;margin:6px 0 14px;text-align:center;box-shadow:0 6px 20px #b47a8726}
+#arb .gate .gi{font-size:44px;line-height:1}
+#arb .gate b{display:block;font-size:18px;margin:8px 0 4px}
+#arb .gate p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+#arb .gate button{border:0;border-radius:16px;background:#b47a87;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:12px 18px;min-height:50px;width:100%;cursor:pointer}
 #arb .empty{font-size:14px;color:var(--muted);margin:4px 2px}
 #arbToast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:#3d2a2f;color:#fff;padding:11px 16px;border-radius:14px;font:600 14px Montserrat,system-ui,sans-serif;opacity:0;transition:.3s;z-index:40;pointer-events:none;max-width:90vw;text-align:center}
 #arbToast.show{opacity:1;transform:translateX(-50%)}
@@ -734,12 +747,13 @@ body.arb-on .fab{display:none}
   <div class="hd"><img id="arbLogo" alt="Anea"><div class="who" id="arbWho"></div></div>
   <h2 class="ttl" id="ttl">Mi arbolito</h2>
   <p class="sub">Cada bebida que pides pone una esfera en tu árbol. Con tu tarjeta llena se prende la estrella y tu bebida va por la casa ⭐</p>
-  <div class="login" id="arbLogin" hidden><p>Entra a tu tarjeta para que tus sellos se vuelvan esferas 🎄</p><button type="button" id="arbIn">Entrar</button></div>
+  <div class="gate" id="arbLogin" hidden><div class="gi">🎄</div><b>Tu arbolito es con tu tarjeta Anea</b><p>Entra o crea tu tarjeta con tu teléfono. Cada bebida que pidas será una esfera en tu árbol.</p><button type="button" id="arbIn">Entrar a mi tarjeta</button></div>
+  <div id="arbEd">
   <div class="stage" id="stage"></div>
   <div class="prog"><div class="bar"><i id="bar"></i></div><b id="cnt">0 de 10</b></div>
   <p class="msg" id="msg"></p>
   <div class="btns">
-    <button type="button" class="btn pk" id="arbSave">💾 Guardar arbolito</button>
+    <button type="button" class="btn pk" id="arbSave">✓ Se guarda solo</button>
     <button type="button" class="btn cr" id="rand">🎲 Sorpréndeme</button>
     <button type="button" class="btn ig" id="share">📸 Compartir en Instagram</button>
   </div>
@@ -748,8 +762,9 @@ body.arb-on .fab{display:none}
     <div class="dtabs" role="tablist" id="dtabs"></div>
     <div class="dpane" id="dpane"></div>
   </section>
+  </div>
   <section class="card">
-    <h2>🎄 Arbolitos de la comunidad</h2>
+    <div class="chd"><h2>🎄 Arbolitos de la comunidad</h2><button type="button" id="commAll" hidden>Ver todos ›</button></div>
     <p class="note" style="margin:0 0 10px">Mira cómo decoraron su arbolito otros clientes de Anea y regálales un ❤️</p>
     <div class="comm" id="comm"></div>
     <p class="empty" id="commE">Cargando arbolitos…</p>
@@ -875,7 +890,9 @@ $("#shX").onclick=()=>$("#arbShd").close();
 $("#shGo").onclick=async()=>{try{const f=new File([lastBlob],"mi-arbolito-anea.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Mi arbolito de Anea"})}else{const a=document.createElement("a");a.href=URL.createObjectURL(lastBlob);a.download="mi-arbolito-anea.png";document.body.appendChild(a);a.click();a.remove();toast("📥 Imagen guardada: súbela a tu historia")}}catch(e){if(!(e&&e.name==="AbortError"))toast("No se pudo compartir, intenta de nuevo")}};
 
 
-let LOGGED=false,TEL=null,FIRST="",NAVGOT=false;
+let LOGGED=false,TEL=null,FIRST="",NAVGOT=false,baseJ=null,asT=null;
+const setSt=t=>{const b=document.querySelector("#arbSave");if(b)b.textContent=t};
+function snap(){baseJ=JSON.stringify(design())}
 const LOGOEL=document.querySelector("h1 img");LOGO=LOGOEL?LOGOEL.src:"";$("#arbLogo").src=LOGO;
 const stampsOf=c=>!c?0:((c.pend||0)>0||(c.n||0)>=9)?10:Math.max(0,Math.min(9,c.n||0));
 const KEY="aneaArbol";
@@ -889,29 +906,30 @@ let pulled=null;
 async function pullCloud(){const f=F();if(!f||!TEL||pulled===TEL)return;pulled=TEL;
   let hasLocal=false;try{hasLocal=!!localStorage.getItem(KEY)}catch(e){}
   if(hasLocal)return;
-  try{await ensureAuth();const s=await f.getDoc(f.doc(f.db,"arbolitos",TEL));if(s.exists()&&valid(s.data())){const d=s.data();st={...st,...{name:d.name,tree:d.tree,pal:d.pal,shape:d.shape,lights:d.lights,bg:d.bg,gifts:d.gifts}};try{localStorage.setItem(KEY,JSON.stringify(design()))}catch(e){}render();pane()}}catch(e){}}
+  try{await ensureAuth();const s=await f.getDoc(f.doc(f.db,"arbolitos",TEL));if(s.exists()&&valid(s.data())){const d=s.data();st={...st,...{name:d.name,tree:d.tree,pal:d.pal,shape:d.shape,lights:d.lights,bg:d.bg,gifts:d.gifts}};try{localStorage.setItem(KEY,JSON.stringify(design()))}catch(e){}snap();render();pane()}}catch(e){}}
 function fromCli(){const c=window.aneaCli||null;const was=st.n,wasL=LOGGED;LOGGED=!!c;NAVGOT=!!(c&&c.nav===String(new Date().getFullYear()));TEL=c?window.aneaUid:null;FIRST=c&&c.name?c.name.split(" ")[0]:"";
   st.n=stampsOf(c);
   let saved=false;try{saved=!!localStorage.getItem(KEY)}catch(e){}
-  if(LOGGED&&!saved&&(st.name==="Mi arbolito"||!st.name)){st.name=FIRST?"El arbolito de "+FIRST:"Mi arbolito";const ni=document.querySelector("#arb #nm");if(ni)ni.value=st.name}
+  if(LOGGED&&!saved&&(st.name==="Mi arbolito"||!st.name)){st.name=FIRST?"El arbolito de "+FIRST:"Mi arbolito";const ni=document.querySelector("#arb #nm");if(ni)ni.value=st.name;if(baseJ!=null)snap()}
   $("#arbWho").innerHTML=LOGGED?`Hola, <b>${FIRST.replace(/[<&]/g,"")}</b> 👋`:"";
-  $("#arbLogin").hidden=LOGGED;
+  $("#arbLogin").hidden=LOGGED;$("#arbEd").hidden=!LOGGED;
   if(!$("#arb").hidden){render(st.n>was);if(wasL&&LOGGED&&st.n>was&&shown){if(st.n>=10){confetti();toast("⭐ ¡Arbolito completo! Bebida gratis")}else toast("🎄 ¡Nueva esfera en tu arbolito!")}}
   if(LOGGED&&saved&&TEL&&!$("#arb").hidden&&lastPushedN!==st.n){lastPushedN=st.n;pushCloud()}}
 let shown=false,lastPushedN=null;
 window.addEventListener("aneacli",fromCli);
 $("#arbIn").onclick=()=>{const b=document.querySelector("#accb");if(b)b.click()};
-$("#arbSave").onclick=async()=>{try{localStorage.setItem(KEY,JSON.stringify(design()))}catch(e){}
-  if(!LOGGED){toast("💾 Guardado. Entra a tu tarjeta para que salga en la comunidad");return}
+$("#arbSave").onclick=async()=>{clearTimeout(asT);snap();try{localStorage.setItem(KEY,JSON.stringify(design()))}catch(e){}
+  if(!LOGGED)return;
   lastPushedN=st.n;const ok=await pushCloud();toast(ok?"💾 ¡Arbolito guardado!":"💾 Guardado en tu celular");if(ok){commLoaded=false;loadComm()}};
 // comunidad
-let commLoaded=false;
+let commLoaded=false,commFull=false,commGrid=false;
+$("#commAll").onclick=()=>{commGrid=!commGrid;$("#comm").classList.toggle("grid",commGrid);$("#commAll").textContent=commGrid?"Ver menos":"Ver todos ›";if(commGrid&&!commFull){commFull=true;commLoaded=false;loadComm()}else if(!commGrid)$("#comm").scrollLeft=0};
 function likedSet(){try{return new Set(JSON.parse(localStorage.getItem("aneaArbolLikes")||"[]"))}catch(e){return new Set()}}
 async function loadComm(){if(commLoaded)return;commLoaded=true;const f=F(),C=$("#comm"),E=$("#commE");
   if(!f){E.textContent="No se pudieron cargar los arbolitos.";return}
-  try{await ensureAuth();const q=f.query(f.collection(f.db,"arbolitos"),f.orderBy("t","desc"),f.limit(16));const r=await f.getDocs(q);
+  try{await ensureAuth();const q=f.query(f.collection(f.db,"arbolitos"),f.orderBy("t","desc"),f.limit(commFull?80:12));const r=await f.getDocs(q);
     const L=[];r.forEach(d=>{const v=d.data();if(valid(v))L.push({id:d.id,...v,h:v.h||0})});L.sort((a,b)=>b.h-a.h);
-    C.innerHTML="";E.hidden=L.length>0;E.textContent="Aún no hay arbolitos guardados. ¡Guarda el tuyo y sé de los primeros! 🎄";
+    C.innerHTML="";E.hidden=L.length>0;$("#commAll").hidden=L.length<2;E.textContent="Aún no hay arbolitos guardados. ¡Guarda el tuyo y sé de los primeros! 🎄";
     const liked=likedSet();
     L.forEach((s,i)=>{const d=document.createElement("div");d.className="mini";const nm=(s.name||"Arbolito").replace(/[<&]/g,"");d.innerHTML=treeSvg({...s,n:Math.min(10,s.n||0)},{mini:true,id:"c"+i})+`<b>${nm}</b><small>${Math.min(10,s.n||0)}/10 esferas</small>`;
       const h=document.createElement("button");h.className="heart";h.type="button";let on=liked.has(s.id),cnt=s.h;const upd=()=>{h.textContent=`${on?"❤️":"🤍"} ${cnt}`;h.classList.toggle("on",on);h.setAttribute("aria-pressed",on)};upd();
@@ -921,11 +939,15 @@ async function loadComm(){if(commLoaded)return;commLoaded=true;const f=F(),C=$("
   catch(e){commLoaded=false;E.hidden=false;E.textContent="Aún no hay arbolitos para mostrar."}}
 // abrir / cerrar
 const TB=document.querySelector("#tabArb"),TM=document.querySelector("#tabm");
-function openArb(){$("#arb").hidden=false;document.body.classList.add("arb-on");TB.classList.add("on");TM.classList.remove("on");$("#arb").scrollTop=0;fromCli();render();shown=true;pullCloud();loadComm()}
+function openArb(){$("#arb").hidden=false;document.body.classList.add("arb-on");TB.classList.add("on");TM.classList.remove("on");$("#arb").scrollTop=0;fromCli();snap();render();shown=true;setSt("✓ Se guarda solo");pullCloud();loadComm()}
 function closeArb(){$("#arb").hidden=true;document.body.classList.remove("arb-on");TB.classList.remove("on");TM.classList.add("on")}
 TB.onclick=()=>{$("#arb").hidden?openArb():closeArb()};
 TM.addEventListener("click",()=>{if(!$("#arb").hidden)closeArb()});
 if(/[?&]arbolito(=|&|$)/.test(location.search)||location.hash==="#arbolito")setTimeout(openArb,300);
+function autosave(){if($("#arb").hidden||baseJ==null||!LOGGED)return;const j=JSON.stringify(design());if(j===baseJ)return;clearTimeout(asT);setSt("Guardando…");
+  asT=setTimeout(async()=>{const j2=JSON.stringify(design());baseJ=j2;try{localStorage.setItem(KEY,j2)}catch(e){}
+    if(LOGGED){lastPushedN=st.n;const ok=await pushCloud();setSt(ok?"✓ Guardado":"✓ Guardado en tu celular");if(ok){commLoaded=false;loadComm()}}else setSt("✓ Guardado en tu celular")},1500)}
+{const _r=render;render=function(a){_r(a);autosave()}}
 loadLocal();fromCli();pane();render();
 
 })();
