@@ -397,29 +397,6 @@ async function deliverWithCard(o){try{const cs=await getDocFromServer(doc(db,"cl
   catch(e){try{await updateDoc(doc(db,"orders",o.id),{status:"entregado",deliveredAt:serverTimestamp()});alert("Pedido entregado, pero no se pudieron sumar los sellos de la tarjeta. Avisa al patrón.")}catch(x){alert("No se pudo marcar como entregado. Revisa tu internet e intenta de nuevo.")}}}
 let tcart=[];
 function sel(label,opts,on){const l=document.createElement("label");l.className="f";l.textContent=label;const s=document.createElement("select");opts.forEach(([v,t,d])=>{const o=document.createElement("option");o.value=v;o.textContent=t;if(d)o.disabled=true;s.append(o)});if(on)s.onchange=on;l.append(s);return [l,s]}
-
-/* ===== Reto navideño: regalo sorpresa EN VEZ de la bebida gratis (uno por tarjeta) ===== */
-const NAVY=()=>today().slice(0,4),NAVON=()=>{const md=today().slice(5);return md>="12-01"&&md<="12-24"};
-function navBox(card,rr){const full=(card.n||0)>=9||(card.pend||0)>0,y=NAVY(),got=card.nav===y;
-  if(!got&&!(full&&NAVON()))return null;
-  const bx=document.createElement("div");bx.className="lyg nvb";
-  if(got){bx.textContent="🎄 Ya recibió su regalo navideño"+(card.navD?" el "+card.navD.split("-").reverse().slice(0,2).join("/"):"")+". Solo uno por tarjeta.";return bx}
-  const t=document.createElement("div");t.innerHTML="🎄 <b>¡Llenó su arbolito antes de Navidad!</b> Pregúntale qué prefiere: <b>su bebida gratis</b> o <b>el regalo sorpresa</b>. Solo una de las dos.";
-  const b=document.createElement("button");b.type="button";b.className="gmb";let arm=false;
-  const lbl=()=>b.textContent=arm?"✓ Toca otra vez: le das el REGALO y su tarjeta queda en 0 (ya sin bebida gratis)":"🎁 Prefiere el regalo navideño";lbl();
-  const h=document.createElement("p");h.className="gmh";h.textContent="Si prefiere la bebida gratis, no toques esto: regístrala como siempre.";
-  b.onclick=async()=>{if(!arm){arm=true;b.classList.add("ok");lbl();setTimeout(()=>{if(arm&&b.isConnected){arm=false;b.classList.remove("ok");lbl()}},6000);return}
-    b.disabled=true;
-    try{const fs=await getDocFromServer(doc(db,"clientes",card.id));const c=fs.exists()?fs.data():{};
-      if(c.nav===y){Object.assign(card,c);alert("Esta tarjeta YA recibió su regalo navideño. No se puede dar otro.");rr();return}
-      const pd=c.pend||0,n=c.n||0;if(!(n>=9||pd>0)){Object.assign(card,c);alert("Esta tarjeta ya no está llena (quizá ya canjeó su bebida gratis).");rr();return}
-      const up=pd?{pend:pd-1,gifts:(c.gifts||0)+1}:{n:0,gifts:(c.gifts||0)+1},D=today(),wb=writeBatch(db);
-      wb.update(doc(db,"clientes",card.id),{...up,nav:y,navD:D});
-      wb.set(doc(collection(db,"sellos")),{cid:card.id,name:card.name,day:D,t:serverTimestamp(),who:whoIs(),add:0,dr:0,g:1,k:"manual",nv:1});
-      await wb.commit();Object.assign(card,c,up,{nav:y,navD:D});delete giftPick.tienda;
-      alert("🎄 ¡Listo! Dale su regalo sorpresa. Su tarjeta vuelve a empezar en 0.");rr()}
-    catch(e){alert("No se pudo guardar. "+errTxt(e));b.disabled=false}};
-  bx.append(t,b,h);return bx}
 function openSale(){delete giftPick.tienda;
   const b=$("#tbody");b.innerHTML="";b.classList.remove("cobrando");
   const h=document.createElement("h3");h.textContent="Nueva venta de tienda";
@@ -477,7 +454,7 @@ function openSale(){delete giftPick.tienda;
     const d=drinksOf(tcart),pl=plan(card.n||0,card.pend||0,d,tcart,"tienda"),f=pl.cr,nn=pl.nn,dots=document.createElement("div");dots.className="dots";
     for(let i=1;i<=10;i++){const e=document.createElement("i");if(i===10){e.className="g"+(f?" f":"");e.textContent="🎁"}else if(f){e.className=i<=nn?"f":"";e.textContent=i<=nn?"♥":i}else if(i<=card.n){e.className="f";e.textContent="♥"}else if(i<=nn){e.className="nw";e.textContent="+"}else e.textContent=i;dots.append(e)}
     const inf=document.createElement("div");inf.className="lyi";
-    {const gb=giftBox(tcart,card,d,"tienda",()=>lyPaint());if(gb)inf.append(gb)}{const nb=navBox(card,()=>lyPaint());if(nb)inf.prepend(nb)}
+    {const gb=giftBox(tcart,card,d,"tienda",()=>lyPaint());if(gb)inf.append(gb)}
     const sm=document.createElement("div");sm.className="lyx";sm.textContent=!tcart.length?`Tiene ${card.n||0} de 9 sellos.`+(card.pend?` · 🎁 ${card.pend} ${card.pend===1?"bebida gratis guardada":"bebidas gratis guardadas"}`:""):d===0?"Esta venta no tiene bebidas: no suma sellos.":f?`Tarjeta nueva · queda en ${nn} de 10`:`Suma ${d} ${d===1?"sello":"sellos"} · queda en ${nn} de 10`+(nn>=9?" · 🎁 su próxima bebida es gratis":"");inf.append(sm);
     if(cool(card)){const c2=document.createElement("div");c2.className="lyw2";c2.textContent="⚠ A esta clienta ya se le selló hace menos de 2 minutos. La venta se guardará SIN sellos. Si hace falta, avisa al patrón.";inf.append(c2)}
     w.append(dots,inf,no);ly.append(w);
@@ -675,7 +652,7 @@ function startClientes(){if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=nul
   unsubL=onSnapshot(query(collection(db,"sellos"),orderBy("t","desc"),limit(1500)),s=>{sellos=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="K"&&!typing())render()},e=>{})}
 const tmOf=e=>e.t&&e.t.toDate?e.t.toDate().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
 function lineE(e,showName){const li=document.createElement("li"),nmS=showName?` · ${e.name} · `:" · ";
-  if(e.k==="manual"){li.className="gm";li.textContent=e.nv?`${tmOf(e)}${nmS}🎄 regalo navideño en vez de bebida gratis, tarjeta reiniciada (${e.who})`:`${tmOf(e)}${nmS}🎁 bebida gratis dada a mano, tarjeta reiniciada (${e.who})`;return li}
+  if(e.k==="manual"){li.className="gm";li.textContent=`${tmOf(e)}${nmS}🎁 bebida gratis dada a mano, tarjeta reiniciada (${e.who})`;return li}
   if(e.k==="ajuste"){if(e.add<0){li.className="rmv";li.textContent=`${tmOf(e)}${nmS}➖ se quitaron ${-e.add} ${e.add===-1?"sello":"sellos"} (${e.who}) ⚠ revisar`}else{li.className="bd";li.textContent=`${tmOf(e)}${nmS}ajuste manual +${e.add} ${e.add===1?"sello":"sellos"} (${e.who}) ⚠ revisar`}return li}
   const bad=e.add>e.dr-e.g;if(bad)li.className="bd";
   li.textContent=`${tmOf(e)}${nmS}${e.dr} ${e.dr===1?"bebida":"bebidas"} · +${e.add} ${e.add===1?"sello":"sellos"}${e.g?" · 🎁 bebida gratis":""} (${e.who})${e.k==="entrega"?" · al entregar":""}${bad?" ⚠ más sellos que bebidas":""}`;return li}
@@ -763,7 +740,7 @@ function renderClienta(L,c){const n=c.n||0;if(kT==null||window.__kTn!==n){kT=n;w
   const ln=document.createElement("p");ln.style.cssText="margin:0 0 6px;color:var(--muted)";ln.textContent=`${c.phone||""} · ${c.code||""}`;p.append(ln);
   const mine=sellos.filter(e=>e.cid===c.id),vs=mine.filter(e=>e.k!=="ajuste"&&e.k!=="manual");
   p.append(row("Sellos",n+" de 10"),row("Visitas",vs.length),row("Bebidas",vs.reduce((a,e)=>a+e.dr,0)));
-  if(c.nav){const nv=document.createElement("div");nv.className="lyg";nv.textContent=`🎄 Regalo navideño ${c.nav}: ya entregado`+(c.navD?` (${c.navD.split("-").reverse().join("/")})`:"");p.append(nv)}const gf=document.createElement("div");gf.className="lyg";gf.textContent=`🎁 Bebidas gratis: ${c.gifts||0} · tarjeta reiniciada ${c.gifts||0} ${(c.gifts||0)===1?"vez":"veces"}${c.pend?` · 🎁 guardadas para la próxima: ${c.pend}`:""}`;p.append(gf);
+  const gf=document.createElement("div");gf.className="lyg";gf.textContent=`🎁 Bebidas gratis: ${c.gifts||0} · tarjeta reiniciada ${c.gifts||0} ${(c.gifts||0)===1?"vez":"veces"}${c.pend?` · 🎁 guardadas para la próxima: ${c.pend}`:""}`;p.append(gf);
   {const gb=document.createElement("button");gb.type="button";gb.className="gmb";let arm=false;const n0=c.n||0,pd=c.pend||0;
    const lbl=()=>gb.textContent=arm?(pd?"✓ Toca otra vez: se descuenta 1 bebida guardada":n0>=9?"✓ Toca otra vez: la tarjeta queda en 0":`⚠ Solo tiene ${n0} sellos. Toca otra vez para reiniciarla en 0`):"🎁 Ya se le dio su bebida gratis (registrar canje)";lbl();
    gb.onclick=async()=>{if(!arm){arm=true;gb.classList.add("ok");lbl();setTimeout(()=>{if(arm&&gb.isConnected){arm=false;gb.classList.remove("ok");lbl()}},6000);return}

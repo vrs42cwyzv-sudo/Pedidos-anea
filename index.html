@@ -735,7 +735,6 @@ body.arb-on .fab{display:none}
   <h2 class="ttl" id="ttl">Mi arbolito</h2>
   <p class="sub">Cada bebida que pides pone una esfera en tu árbol. Con tu tarjeta llena se prende la estrella y tu bebida va por la casa ⭐</p>
   <div class="login" id="arbLogin" hidden><p>Entra a tu tarjeta para que tus sellos se vuelvan esferas 🎄</p><button type="button" id="arbIn">Entrar</button></div>
-  <div class="promo" id="promo" hidden><span class="gb">🎁</span><div><b>Reto navideño</b><span>Llena tu arbolito <b>antes de Navidad</b> y elige: tu <b>bebida gratis</b> o un <b>regalo sorpresa</b>.</span><em id="pdays"></em></div></div>
   <div class="stage" id="stage"></div>
   <div class="prog"><div class="bar"><i id="bar"></i></div><b id="cnt">0 de 10</b></div>
   <p class="msg" id="msg"></p>
@@ -850,9 +849,9 @@ function giftsUI(){const g=$("#gifts");if(!g)return;g.innerHTML="";st.gifts.forE
   d.append(b,x);g.appendChild(d)});const a=$("#gAdd");if(a){a.disabled=st.gifts.length>=4;a.style.opacity=st.gifts.length>=4?.5:1}}
 let lastN=st.n;
 function render(anim){const n=Math.min(10,st.n);$("#stage").innerHTML=treeSvg(st,{anim});$("#bar").style.width=n*10+"%";$("#cnt").textContent=`${n} de 10`;
-  const m=$("#msg");if(n>=10){m.className="msg win";m.textContent=(XD>=0&&!NAVGOT)?"⭐ ¡Se prendió tu estrella! Como lo llenaste antes de Navidad, ELIGE: tu bebida GRATIS o un REGALO SORPRESA 🎁 (solo una). Díselo a quien te atienda.":"⭐ ¡Se prendió tu estrella! Tu siguiente bebida es GRATIS. Enséñale tu arbolito a quien te atienda."}else{const k=9-n;m.className="msg";m.textContent=!LOGGED?"Entra a tu tarjeta para ver tus esferas 🎄":k===1?"¡Te falta 1 bebida para prender la estrella! ⭐":`Te faltan ${k} bebidas para prender la estrella ⭐`}
+  const m=$("#msg");if(n>=10){m.className="msg win";m.textContent="⭐ ¡Se prendió tu estrella! Tu siguiente bebida es GRATIS. Enséñale tu arbolito a quien te atienda."}else{const k=9-n;m.className="msg";m.textContent=!LOGGED?"Entra a tu tarjeta para ver tus esferas 🎄":k===1?"¡Te falta 1 bebida para prender la estrella! ⭐":`Te faltan ${k} bebidas para prender la estrella ⭐`}
   $("#ttl").textContent=st.name||"Mi arbolito";
-  const P=$("#promo");P.hidden=XD<0;if(XD>=0)$("#pdays").textContent=NAVGOT?"✅ Ya recogiste tu regalo navideño. ¡Gracias! 🎄":n>=10?"✅ ¡Lo lograste! Elige tu bebida gratis o tu regalo":XD===0?"⏰ ¡Hoy es el último día!":`⏰ Faltan ${XD} ${XD===1?"día":"días"}`+(LOGGED?` · te ${9-n===1?"falta 1 bebida":"faltan "+(9-n)+" bebidas"}`:"")}
+  }
 $("#rand").onclick=()=>{const pick=o=>{const k=Object.keys(o);return k[Math.floor(Math.random()*k.length)]};st.tree=pick(TREES);st.pal=pick(PALS);st.shape=pick(SHAPES);st.lights=pick(LIGHTS);st.bg=pick(BGS);st.gifts=Array.from({length:1+Math.floor(Math.random()*4)},()=>Math.floor(Math.random()*WRAP.length));render();pane()};
 // compartir: imagen 1080x1920 para historia
 async function storyBlob(){const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");const B=BGS[st.bg],dark=st.bg==="noche";
