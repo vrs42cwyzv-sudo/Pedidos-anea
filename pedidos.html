@@ -103,6 +103,9 @@ a.wa{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:999px;
 .arbc .ad{margin-top:6px;border:1.5px solid #e7a0a8;background:#fff;color:#a3262d;border-radius:10px;font:600 .8rem system-ui;padding:8px;min-height:38px;cursor:pointer}
 .arbc .ad.ok{background:#a3262d;color:#fff}
 .arbt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.arbt input{flex:1;min-width:180px}
+.gtx{margin:0 0 10px;color:var(--muted);font-size:.9rem}.gfm{display:flex;flex-direction:column;gap:8px}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{border:1.5px solid #ecdfe1;background:#fff;border-radius:99px;padding:7px 12px;font:600 .9rem inherit;min-height:38px;cursor:pointer}.gch button.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.grw{display:flex;gap:8px;flex-wrap:wrap}.grw input{flex:1;min-width:120px}.grw input[type=number]{max-width:140px}.gsv{background:#b3261e!important;color:#fff!important;border:0;border-radius:12px;min-height:46px;font-weight:700;cursor:pointer}
+.gls{list-style:none;margin:12px 0 0;padding:0}.gls li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ecdfe1}.gls li span{flex:1}.gls li b{color:#b3261e;white-space:nowrap}.gls .gtt{font-weight:800}.gdl{border:1.5px solid #e7a0a8;background:#fff;color:#a3262d;border-radius:10px;min-width:40px;min-height:36px;font:600 .8rem system-ui;cursor:pointer}.gdl.ok{background:#a3262d;color:#fff}
 </style></head><body>
 <section id="login"><h1>Anea</h1><p>Pedidos</p>
 <label>Correo<input id="em" type="email" autocomplete="username"></label>
@@ -120,7 +123,7 @@ import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "htt
 import {getFirestore,collection,query,where,orderBy,limit,onSnapshot,doc,updateDoc,addDoc,deleteDoc,setDoc,getDoc,getDocFromServer,getDocs,writeBatch,arrayUnion,arrayRemove,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyC06tHtumXz4YOimZHMMv7CLaE9bJD5Xh8",authDomain:"anea-pedidos.firebaseapp.com",projectId:"anea-pedidos",appId:"1:940121031481:web:78b3989fd086354de35ee8"}),auth=getAuth(app),db=getFirestore(app),$=s=>document.querySelector(s);
 const OWNER="warrior101204@gmail.com";
-let hist=[],histOn=false,tab="A",orders=[],first=true,unsub=null,ctx=null,owner=false,qDay="",stock=[],unsubS=null,off=new Set(),unsubO=null,cajaFondo=null,unsubC=null,unsub2=null,partA=[],partB=[],f2=true,otros=[],unsubX=null,clientes=[],sellos=[],unsubK=null,unsubL=null,cardCache={},kSel=null,kQ="",kT=null;
+let hist=[],histOn=false,tab="A",orders=[],first=true,unsub=null,ctx=null,owner=false,qDay="",stock=[],unsubS=null,off=new Set(),unsubO=null,cajaFondo=null,cajaGastos=[],unsubC=null,unsub2=null,partA=[],partB=[],f2=true,otros=[],unsubX=null,clientes=[],sellos=[],unsubK=null,unsubL=null,cardCache={},kSel=null,kQ="",kT=null;
 const delivDay=o=>o.deliveredAt&&o.deliveredAt.toMillis?mx(o.deliveredAt.toMillis()):dayOf(o);
 const dayLabel=d=>d===today()?"Hoy":d===mx(Date.now()-864e5)?"Ayer":new Date(d+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
 function segCards(L,arr,oldestFirst,suf){
@@ -530,6 +533,30 @@ let due=0,stage=false,paid=null,otro=false,pago="efectivo";
   [h,tilesEl,bx,pv,ql,add,cx].forEach(e=>e.classList.add("pk"));b.append(h,tilesEl,sc[0],bx,pv,ql,add,cobBtn,trBtn,cbt,list,ly,nm,cbx,reg,cx);draw();paint();if(window.__cardHook){const ch=window.__cardHook;window.__cardHook=null;findCards(ch).then(r=>{if(r&&r.length===1)setCard(r[0]);else if(r&&r.length)pickList(r)}).catch(()=>{})}$("#tienda").addEventListener("close",()=>{if(scn)scn.stop()},{once:true});
   $("#tienda").showModal();
 }
+
+/* ===== Gastos de caja (hielo, garrafón, etc.): se restan del corte ===== */
+const GQ=["🧊 Hielo","💧 Garrafón","🥛 Leche","🥤 Desechables","🧽 Limpieza"];
+function gastosBox(gs){const P=box("🧾 Gastos de caja"),hp=document.createElement("p");hp.className="gtx";hp.textContent="Lo que se pagó con dinero de la caja (hielo, garrafón…). Se resta de lo que debe haber en caja.";P.append(hp);
+  const f=document.createElement("div");f.className="gfm";
+  const ch=document.createElement("div");ch.className="gch";
+  const mo=document.createElement("input");mo.type="number";mo.inputMode="decimal";mo.min="0";mo.placeholder="$ Cuánto";
+  const rz=document.createElement("input");rz.type="text";rz.maxLength=60;rz.placeholder="¿En qué se gastó? (obligatorio)";
+  GQ.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{rz.value=t.replace(/^\S+\s/,"");Array.from(ch.children).forEach(c=>c.classList.toggle("on",c===b));mo.focus()};ch.append(b)});
+  const sv=document.createElement("button");sv.type="button";sv.className="gsv";sv.textContent="➖ Restar de la caja";
+  sv.onclick=async()=>{const m=Math.round(parseFloat(mo.value)*100)/100,r=rz.value.trim();
+    if(!(m>0)){alert("Escribe cuánto se gastó.");mo.focus();return}if(r.length<2){alert("Escribe en qué se gastó (por ejemplo: hielo).");rz.focus();return}
+    sv.disabled=true;const g={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),m,r,who:owner?"Patrón":"Empleado",t:Date.now()};
+    try{await setDoc(doc(db,"caja",today()),{gastos:arrayUnion(g),updatedAt:serverTimestamp()},{merge:true});mo.value="";rz.value="";Array.from(ch.children).forEach(c=>c.classList.remove("on"))}catch(e){alert("No se pudo guardar. "+errTxt(e))}sv.disabled=false};
+  const r1=document.createElement("div");r1.className="grw";r1.append(mo,rz);f.append(ch,r1,sv);P.append(f);
+  if(gs.length){const ul=document.createElement("ul");ul.className="gls";let tot=0;
+    gs.slice().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(g=>{tot+=g.m;const li=document.createElement("li");const hh=g.t?new Date(g.t).toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",hour12:false}):"";
+      const tx=document.createElement("span");tx.textContent=`${hh} · ${g.r} · ${g.who||""}`;const mm=document.createElement("b");mm.textContent="−"+money(g.m);li.append(tx,mm);
+      if(owner||g.who==="Empleado"){const del=document.createElement("button");del.type="button";del.className="gdl";del.textContent="✕";del.title="Quitar";let arm=false;
+        del.onclick=async()=>{if(!arm){arm=true;del.textContent="¿Quitar?";del.classList.add("ok");setTimeout(()=>{if(arm&&del.isConnected){arm=false;del.textContent="✕";del.classList.remove("ok")}},4000);return}
+          del.disabled=true;try{await setDoc(doc(db,"caja",today()),{gastos:arrayRemove(g),updatedAt:serverTimestamp()},{merge:true})}catch(e){alert("No se pudo quitar. "+errTxt(e));del.disabled=false}};li.append(del)}
+      ul.append(li)});
+    const tl=document.createElement("li");tl.className="gtt";const a=document.createElement("span");a.textContent="Total gastos de hoy";const b=document.createElement("b");b.textContent="−"+money(tot);tl.append(a,b);ul.append(tl);P.append(ul)}
+  return P}
 function renderCorte(L,list,cash){
   // Transferencias: NO entran al corte ni a la caja; se listan abajo para revisarlas.
   const isTr=o=>o.pago==="transferencia",trs=list.filter(isTr).sort((a,b)=>ms(a)-ms(b));list=list.filter(o=>!isTr(o));if(cash)cash=cash.filter(o=>!isTr(o));
@@ -548,9 +575,10 @@ function renderCorte(L,list,cash){
   const sub=document.createElement("div");sub.style.cssText="color:var(--muted);margin-top:4px";
   sub.textContent=`${list.length} ${list.length===1?"venta":"ventas"} · entregado hoy ${money(dn)}`+(pend?` · por entregar ${money(pend)}`:"");big.append(sub);
   if(gf>0){const g=document.createElement("div");g.className="gf";g.textContent=`🎁 Regalado hoy: ${money(gf)} (${gfN} ${gfN===1?"bebida gratis":"bebidas gratis"} de tarjeta de lealtad) · no suma al total`;big.append(g)}
-  let trLine="";if(trs.length){const trT0=trs.reduce((s,o)=>s+ours(o),0),fl=document.createElement("div");fl.style.cssText="display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap";n.replaceWith(fl);n.textContent=money(all+trT0);
+  const isHoy=list.concat(trs).every(o=>dayOf(o)===today()),gsL=isHoy?cajaGastos:[],gsT=gsL.reduce((s,g)=>s+g.m,0);
+  let trLine="";if(trs.length||gsT>0){const trT0=trs.reduce((s,o)=>s+ours(o),0),fl=document.createElement("div");fl.style.cssText="display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap";n.replaceWith(fl);n.textContent=money(all+trT0);
     const sp=(t,c)=>{const x=document.createElement("span");x.style.cssText="font-size:1rem;font-weight:700;white-space:nowrap;color:"+c;x.textContent=t;return x};
-    fl.append(n,sp(`💵 ${money(all)} efectivo`,"var(--muted)"),sp(`📲 ${money(trT0)} transferencia`,"var(--rose)"));trLine=`Efectivo: ${money(all)} · Transferencias: ${money(trT0)} · Total del día: ${money(all+trT0)}`}
+    fl.append(n,sp(`💵 ${money(all)} efectivo`,"var(--muted)"));if(trs.length)fl.append(sp(`📲 ${money(trT0)} transferencia`,"var(--rose)"));if(gsT>0)fl.append(sp(`🧾 −${money(gsT)} gastos`,"#b3261e"));trLine=`Efectivo: ${money(all)}`+(trs.length?` · Transferencias: ${money(trT0)}`:"")+` · Total del día: ${money(all+trT0)}`+(gsT>0?` · Gastos de caja: −${money(gsT)}`:"")}
   L.append(big);
   lines.push(`Total vendido: ${money(all)} (entregado ${money(dn)}, por entregar ${money(pend)})`);if(gf>0)lines.push(`Regalado (no suma): ${money(gf)} · ${gfN} bebida(s) gratis de tarjeta`);if(trLine)lines.push(trLine);
   // 2) Caja
@@ -560,10 +588,12 @@ function renderCorte(L,list,cash){
   sv.onclick=async()=>{const v=parseFloat(inp.value);if(isNaN(v)||v<0){alert("Escribe cuánto dinero había en caja al empezar el turno.");return}
     sv.disabled=true;try{await setDoc(doc(db,"caja",today()),{fondo:v,updatedAt:serverTimestamp()},{merge:true})}catch(e){alert("No se pudo guardar. "+errTxt(e))}sv.disabled=false};
   fr.append(inp,sv);cj.append(fr);
-  if(cajaFondo!=null){cj.append(row("Había al empezar",money(cajaFondo)),row("+ Vendido y entregado",money(dn)),row("Debe haber en caja",money(cajaFondo+dn)));
-    lines.push(`Caja al empezar: ${money(cajaFondo)}`,`Vendido y entregado: ${money(dn)}`,`Debe haber en caja: ${money(cajaFondo+dn)}`)}
-  else{const h=document.createElement("p");h.style.cssText="margin:8px 0 0;color:var(--muted)";h.textContent="Escribe cuánto había en caja al empezar y te digo cuánto debe haber ahorita.";cj.append(h)}
+  if(cajaFondo!=null){cj.append(row("Había al empezar",money(cajaFondo)),row("+ Vendido y entregado",money(dn)));if(gsT>0)cj.append(row("− Gastos de caja",money(gsT)));cj.append(row("Debe haber en caja",money(cajaFondo+dn-gsT)));
+    lines.push(`Caja al empezar: ${money(cajaFondo)}`,`Vendido y entregado: ${money(dn)}`);if(gsT>0)lines.push(`Gastos de caja: −${money(gsT)}`);lines.push(`Debe haber en caja: ${money(cajaFondo+dn-gsT)}`)}
+  else{const h=document.createElement("p");h.style.cssText="margin:8px 0 0;color:var(--muted)";h.textContent="Escribe cuánto había en caja al empezar y te digo cuánto debe haber ahorita.";cj.append(h);if(gsT>0){cj.append(row("Vendido y entregado",money(dn)),row("− Gastos de caja",money(gsT)),row("Efectivo de ventas menos gastos",money(dn-gsT)));lines.push(`Gastos de caja: −${money(gsT)}`,`Efectivo de ventas menos gastos: ${money(dn-gsT)}`)}}
   L.append(cj);
+  if(isHoy)L.append(gastosBox(gsL));
+  if(gsL.length){lines.push("","Gastos de caja:");gsL.slice().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(g=>lines.push(`${g.r}: −${money(g.m)} (${g.who||""})`))}
   // 3) Lo que se vendió
   const pr={};list.forEach(o=>(o.items||[]).forEach(i=>{if(i.name==="Costo de envío")return;const x=pr[i.name]=pr[i.name]||{q:0,m:0};x.q+=i.q;x.m+=i.q*i.p}));
   const q=box("Lo que se vendió"),t2=document.createElement("table");t2.className="tb";t2.append(head(["Producto","Pzas","Importe"]));
@@ -855,7 +885,7 @@ function renderClienta(L,c){const n=c.n||0;if(kT==null||window.__kTn!==n){kT=n;w
   const dl=document.createElement("button");dl.className="csv";dl.style.marginTop="14px";dl.textContent="Eliminar esta tarjeta (duplicada o de prueba)";dl.onclick=async()=>{if(!confirm("¿Eliminar la tarjeta de "+c.name+"? No se puede deshacer."))return;try{await deleteDoc(doc(db,"clientes",c.id));kSel=null;kT=null;render()}catch(e){alert("No se pudo eliminar la tarjeta.")}};L.append(dl);
   const h=document.createElement("p");h.style.cssText="margin:12px 0 6px;font-weight:700";h.textContent="Historial por día";L.append(h);
   if(!mine.length){const e=document.createElement("p");e.className="empty";e.textContent="Sin movimientos todavía";L.append(e)}else dayBlocks(L,mine,false,true)}
-function startCaja(){if(unsubC)unsubC();cajaFondo=null;unsubC=onSnapshot(doc(db,"caja",today()),s=>{cajaFondo=s.exists()&&typeof s.data().fondo==="number"?s.data().fondo:null;if(tab!=="S"&&!typing())render()},e=>{})}
+function startCaja(){if(unsubC)unsubC();cajaFondo=null;cajaGastos=[];unsubC=onSnapshot(doc(db,"caja",today()),s=>{cajaFondo=s.exists()&&typeof s.data().fondo==="number"?s.data().fondo:null;cajaGastos=s.exists()&&Array.isArray(s.data().gastos)?s.data().gastos.filter(g=>g&&typeof g.m==="number"):[];if(tab!=="S"&&!typing())render()},e=>{})}
 function startStock(){if(unsubS)unsubS();unsubS=null;stock=[];if(!owner)return;unsubS=onSnapshot(query(collection(db,"stock"),orderBy("name")),s=>{stock=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="S")render()},e=>{})}
 async function awake(){try{await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)awake()});
@@ -868,7 +898,7 @@ onAuthStateChanged(auth,u=>{
     ["A","D","T","C","M","H","S","K","R","P"].forEach(j=>$("#t"+j).className=j===tab?"on":"");
     if(pendingCode){window.__cardHook=pendingCode;pendingCode="";setTimeout(()=>{tabs("T");openSale()},500)}
     start();startStock();startMenu();startFoams();startOff();startCierre();startOtros();startClientes();awake();$("#snd").hidden=!!ctx&&ctx.state==="running";render();
-  }else{if(unsub)unsub();if(unsub2)unsub2();unsub2=null;partA=[];partB=[];if(unsubS)unsubS();if(unsubO)unsubO();if(unsubC)unsubC();if(unsubX)unsubX();unsubX=null;otros=[];if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];hist=[];histOn=false;cardCache={};kSel=null;unsub=null;unsubS=null;unsubO=null;unsubC=null;orders=[];stock=[];off=new Set();cajaFondo=null}
+  }else{if(unsub)unsub();if(unsub2)unsub2();unsub2=null;partA=[];partB=[];if(unsubS)unsubS();if(unsubO)unsubO();if(unsubC)unsubC();if(unsubX)unsubX();unsubX=null;otros=[];if(unsubK)unsubK();if(unsubL)unsubL();unsubK=unsubL=null;clientes=[];sellos=[];hist=[];histOn=false;cardCache={};kSel=null;unsub=null;unsubS=null;unsubO=null;unsubC=null;orders=[];stock=[];off=new Set();cajaFondo=null;cajaGastos=[]}
 });
 $("#in").onclick=async()=>{
   $("#lerr").textContent="";audio();
